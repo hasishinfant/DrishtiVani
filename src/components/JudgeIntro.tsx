@@ -50,7 +50,7 @@ export function JudgeIntro({ open, language, onSelectLanguage, onRunScenario, on
       role="dialog"
       aria-modal="true"
       aria-labelledby="judge-intro-title"
-      className="fixed inset-0 z-50 overflow-y-auto bg-[#070B12]/[0.97] text-white"
+      className="fixed inset-0 z-50 overflow-y-auto bg-[#070B12] text-white"
     >
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 px-4 py-6">
         <div className="flex items-start justify-between gap-3">
