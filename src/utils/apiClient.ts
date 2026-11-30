@@ -5,6 +5,7 @@ import type {
   OcrResult,
   SavedPrescription,
   SupportedLanguage,
+  TimeSlot,
   TranscribeResponse,
   TtsResponse,
   VerificationResult,
@@ -189,11 +190,11 @@ export async function verifyExtraction(params: {
   extracted: ExtractionResult;
   savedPrescriptions: SavedPrescription[];
   ocrResults?: OcrResult[];
+  requestedSlot?: TimeSlot;
 }): Promise<VerificationResult> {
+  const localOptions = { ocrResults: params.ocrResults, requestedSlot: params.requestedSlot };
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-    return verifyDocument(params.extracted, params.savedPrescriptions, {
-      ocrResults: params.ocrResults,
-    });
+    return verifyDocument(params.extracted, params.savedPrescriptions, localOptions);
   }
 
   try {
@@ -208,9 +209,7 @@ export async function verifyExtraction(params: {
   } catch {
     // Fall back to identical local deterministic TypeScript engine if worker /api/verify unreachable
   }
-  return verifyDocument(params.extracted, params.savedPrescriptions, {
-    ocrResults: params.ocrResults,
-  });
+  return verifyDocument(params.extracted, params.savedPrescriptions, localOptions);
 }
 
 export async function synthesizeSpeech(params: {

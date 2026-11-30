@@ -55,7 +55,12 @@ import {
   selectSharpestFrames,
   type SampledFrame,
 } from './utils/frameSampling.ts';
-import { buildTonightsScheduleSpeech, classifyVoiceIntent } from './utils/intentGuard.ts';
+import {
+  buildTonightsScheduleSpeech,
+  buildWrongSlotSpeech,
+  classifyVoiceIntent,
+  extractRequestedSlot,
+} from './utils/intentGuard.ts';
 import { scheduleConfirmedReminder } from './utils/notifications.ts';
 import { RealtimeSttSession } from './utils/realtimeStt.ts';
 import {
@@ -477,10 +482,12 @@ export function App() {
             (f) => extracted.field_readability[f] === 'unclear',
           );
 
+          const requestedSlot = extractRequestedSlot(cleaned);
           const verification = await verifyExtraction({
             extracted,
             savedPrescriptions: prescriptions,
             ...(ocrResults.length > 0 ? { ocrResults } : {}),
+            ...(requestedSlot ? { requestedSlot } : {}),
           });
 
           const illegibleText =
@@ -499,7 +506,11 @@ export function App() {
           setReminderFeedback(null);
           updateTurnState('GENERATING_RESPONSE');
 
-          if (verification.suggestedReminder && extracted.document_type === 'prescription') {
+          const wrongSlotSpeech = buildWrongSlotSpeech(verification, language);
+          if (wrongSlotSpeech) {
+            setPendingReminder(null);
+            void speakText(wrongSlotSpeech, 0.85);
+          } else if (verification.suggestedReminder && extracted.document_type === 'prescription') {
             setPendingReminder(verification.suggestedReminder);
             const askText = `${extracted.plain_explanation_native_script} ${t.reminderAskTemplate
               .replace('{timing}', verification.suggestedReminder.writtenTiming)
@@ -779,11 +790,12 @@ export function App() {
       setDataDeletedBanner(null);
 
       const extracted = scenario.extractionByLanguage(language);
-      const baseline =
-        prescriptions.length > 0 ? prescriptions : scenario.syntheticSavedPrescriptions;
+      // Sample strips always use their own synthetic records so the demo is predictable for every visitor
+      const baseline = scenario.syntheticSavedPrescriptions;
       const verification = await verifyExtraction({
         extracted,
         savedPrescriptions: baseline,
+        ...(scenario.requestedSlot ? { requestedSlot: scenario.requestedSlot } : {}),
       });
 
       setActiveResult({
@@ -794,7 +806,11 @@ export function App() {
       });
       setReminderFeedback(null);
 
-      if (verification.suggestedReminder && extracted.document_type === 'prescription') {
+      const wrongSlotSpeech = buildWrongSlotSpeech(verification, language);
+      if (wrongSlotSpeech) {
+        setPendingReminder(null);
+        void speakText(wrongSlotSpeech, 0.85);
+      } else if (verification.suggestedReminder && extracted.document_type === 'prescription') {
         setPendingReminder(verification.suggestedReminder);
         const prompt = `${extracted.plain_explanation_native_script} ${t.reminderAskTemplate
           .replace('{timing}', verification.suggestedReminder.writtenTiming)

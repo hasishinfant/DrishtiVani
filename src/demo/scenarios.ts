@@ -1,7 +1,18 @@
-import type { ExtractionResult, SavedPrescription, SupportedLanguage } from '../../shared/types.ts';
+import type {
+  ExtractionResult,
+  SavedPrescription,
+  SupportedLanguage,
+  TimeSlot,
+} from '../../shared/types.ts';
 
 export interface DemoScenario {
-  id: 'verified-match' | 'brand-swap-amber' | 'wrong-strength-red' | 'cut-strip-red' | 'prescription-reminder';
+  id:
+    | 'verified-match'
+    | 'wrong-time-red'
+    | 'brand-swap-amber'
+    | 'wrong-strength-red'
+    | 'cut-strip-red'
+    | 'prescription-reminder';
   title: string;
   subtitle: string;
   expectedVerdict: 'green' | 'amber' | 'red';
@@ -9,6 +20,10 @@ export interface DemoScenario {
   syntheticSavedPrescriptions: SavedPrescription[];
   extractionByLanguage: (language: SupportedLanguage) => ExtractionResult;
   syntheticSvgDataUrl: string;
+  /** Time the synthetic question asks about (drives the right-medicine-right-time check). */
+  requestedSlot?: TimeSlot;
+  /** Marks the feature no list-checker offers. */
+  isUnique?: boolean;
 }
 
 function makeStripSvg(
@@ -64,6 +79,21 @@ const BASELINE_GLYCOMET: SavedPrescription = {
   confirmedAt: '2026-11-01T10:00:00.000Z',
 };
 
+const BASELINE_AMLOPRESS: SavedPrescription = {
+  id: 903,
+  brandName: 'Amlopress 5',
+  medicineName: 'Amlodipine 5 mg',
+  activeIngredients: ['Amlodipine'],
+  strengthValue: '5',
+  strengthUnit: 'mg',
+  dosageForm: 'Tablet',
+  formulation: 'Standard',
+  writtenTiming: '1 tablet after breakfast',
+  scheduleSlot: 'morning',
+  confirmedByCaregiver: true,
+  confirmedAt: '2026-11-01T10:02:00.000Z',
+};
+
 const BASELINE_TELMA: SavedPrescription = {
   id: 902,
   brandName: 'Telma 40',
@@ -99,6 +129,12 @@ const EXPLANATION = {
       'இது ஓபிமெட் எஸ்ஆர் 500 மாத்திரை, மெட்ஃபார்மின் 500 மிகி. பிராண்ட் பெயர் வேறுபடுவதால் மருந்தாளரிடம் உறுதிப்படுத்தவும்.',
     'hi-IN':
       'यह ओबिमेट एसआर 500 है जिसमें मेटफॉर्मिन 500 मिलीग्राम है। ब्रांड नाम अलग है, इसलिए लेने से पहले पंजीकृत फार्मासिस्ट से पुष्टि करें।',
+  },
+  wrongTime: {
+    'en-IN': 'This strip is Amlopress 5, Amlodipine 5 mg, valid until March 2028.',
+    'kn-IN': 'ಇದು ಅಮ್ಲೋಪ್ರೆಸ್ 5, ಅಮ್ಲೋಡಿಪಿನ್ 5 ಮಿಗ್ರಾಂ ಮಾತ್ರೆ.',
+    'ta-IN': 'இது அம்லோபிரஸ் 5, அம்லோடிபைன் 5 மிகி மாத்திரை.',
+    'hi-IN': 'यह एम्लोप्रेस 5, एम्लोडिपिन 5 मिलीग्राम की गोली है।',
   },
   wrongStrength: {
     'en-IN':
@@ -180,8 +216,56 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
     }),
   },
   {
+    id: 'wrong-time-red',
+    title: '2. On Your Prescription — But Wrong Time → Red',
+    subtitle: 'Morning BP tablet (Amlopress 5) shown for the night dose • Every list-checker would say OK',
+    expectedVerdict: 'red',
+    requestedSlot: 'night',
+    isUnique: true,
+    syntheticQuestion: {
+      'en-IN': 'Is this my night tablet?',
+      'kn-IN': 'ಇದು ನನ್ನ ರಾತ್ರಿ ಮಾತ್ರೆಯೇ?',
+      'ta-IN': 'இது என் இரவு மாத்திரையா?',
+      'hi-IN': 'क्या यह मेरी रात की दवा है?',
+    },
+    syntheticSavedPrescriptions: [BASELINE_GLYCOMET, BASELINE_AMLOPRESS],
+    syntheticSvgDataUrl: makeStripSvg(
+      'Amlopress 5',
+      'Amlodipine Besylate IP',
+      '5 mg • Tablet',
+      'EXP 03/2028',
+      '#EF4444',
+    ),
+    extractionByLanguage: (lang) => ({
+      document_type: 'medicine_strip',
+      medicine_name: 'Amlodipine 5 mg',
+      brand_name: 'Amlopress 5',
+      active_ingredients: ['Amlodipine'],
+      strength_value: '5',
+      strength_unit: 'mg',
+      dosage_form: 'Tablet',
+      formulation: 'Standard',
+      expiry_month_year: '03/2028',
+      prescription_instructions: null,
+      written_timing: null,
+      lab_values: [],
+      field_readability: {
+        brand_name: 'clear',
+        medicine_name: 'clear',
+        active_ingredients: 'clear',
+        strength_value: 'clear',
+        strength_unit: 'clear',
+        dosage_form: 'clear',
+        formulation: 'clear',
+        expiry_month_year: 'clear',
+      },
+      missing_fields: [],
+      plain_explanation_native_script: EXPLANATION.wrongTime[lang],
+    }),
+  },
+  {
     id: 'brand-swap-amber',
-    title: '2. Different Brand Name → Amber',
+    title: '3. Different Brand Name → Amber',
     subtitle: 'Obimet SR 500 vs saved Glycomet-SR 500 • Confirm with pharmacist',
     expectedVerdict: 'amber',
     syntheticQuestion: {
@@ -227,7 +311,7 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
   },
   {
     id: 'wrong-strength-red',
-    title: '3. Wrong Strength → Red',
+    title: '4. Wrong Strength → Red',
     subtitle: 'Glycomet-SR 1000 vs prescribed 500 mg • Double strength caught',
     expectedVerdict: 'red',
     syntheticQuestion: {
@@ -273,7 +357,7 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
   },
   {
     id: 'cut-strip-red',
-    title: '4. Cut Strip Missing Expiry → Red',
+    title: '5. Cut Strip Missing Expiry → Red',
     subtitle: 'Expiry cut off • Reported as Unable to Verify (not confirmed expired)',
     expectedVerdict: 'red',
     syntheticQuestion: {
@@ -318,7 +402,7 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
   },
   {
     id: 'prescription-reminder',
-    title: '5. Prescription-to-Confirmed-Reminder',
+    title: '6. Prescription-to-Confirmed-Reminder',
     subtitle: 'Telma 40 • Extracts "after dinner" & asks confirmation for 8:00 PM',
     expectedVerdict: 'green',
     syntheticQuestion: {

@@ -101,6 +101,7 @@ export function JudgeIntro({ open, language, onSelectLanguage, onRunScenario, on
           </p>
           <ul className="space-y-1 text-lg font-bold">
             <li className="text-emerald-300">● Matches your prescription</li>
+            <li className="text-rose-300">● On your prescription, but not for now: “that's your morning tablet”</li>
             <li className="text-amber-300">● Same medicine, different brand: confirm with pharmacist</li>
             <li className="text-rose-300">● Wrong strength or expired: do not take</li>
             <li className="text-rose-300">● Can't read it clearly: unable to verify, ask a pharmacist</li>
@@ -112,6 +113,16 @@ export function JudgeIntro({ open, language, onSelectLanguage, onRunScenario, on
             <ShieldCheck className="h-6 w-6" aria-hidden="true" /> Core innovation
           </h2>
           <ol className="space-y-3 text-lg leading-relaxed text-slate-100">
+            <li
+              data-testid="innovation-right-time"
+              className="rounded-2xl border-2 border-rose-400 bg-rose-950/50 px-4 py-3"
+            >
+              <b className="text-white">★ Right medicine, right time.</b> Other apps ask “is this
+              medicine on my list?” and would say yes to your morning BP tablet at 8 PM. DrishtiVani
+              checks the strip in your hand <b>at the moment you take it</b> against the dose that is
+              due: “Stop, that's your morning tablet. Your night tablet is Glycomet.” This is the
+              hospital “right drug, right time” bedside check, brought home by voice, with no barcodes.
+            </li>
             <li>
               <b className="text-white">1. It checks, not just reads.</b> The printed composition
               (ingredient, strength, SR/IR release type, expiry) is compared with the prescription
@@ -162,6 +173,11 @@ export function JudgeIntro({ open, language, onSelectLanguage, onRunScenario, on
                 onClick={() => onRunScenario(scenario)}
                 className={`rounded-2xl border-2 px-4 py-3 text-left ${VERDICT_STYLE[scenario.expectedVerdict]}`}
               >
+                {scenario.isUnique && (
+                  <p className="mb-1 inline-block rounded-full bg-rose-300 px-3 py-0.5 text-sm font-extrabold text-black">
+                    ★ Only in DrishtiVani
+                  </p>
+                )}
                 <p className="text-lg font-extrabold text-white">{scenario.title}</p>
                 <p className="text-base text-slate-200">{scenario.subtitle}</p>
               </button>

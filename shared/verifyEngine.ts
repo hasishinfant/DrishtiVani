@@ -3,6 +3,7 @@ import type {
   OcrResult,
   SavedPrescription,
   SuggestedReminder,
+  TimeSlot,
   VerificationResult,
 } from './types.ts';
 
@@ -257,6 +258,41 @@ export function parseWrittenTimingToSuggestedReminder(
   }
 
   return null;
+}
+
+/**
+ * Which time slots a confirmed prescription belongs to, from its saved slot and written timing.
+ * Understands "1-0-1" style notation, twice/thrice daily, and meal/time words. Returns null when
+ * the timing is custom or unknown, in which case no time-slot check is made.
+ */
+export function slotsForPrescription(rx: SavedPrescription): TimeSlot[] | null {
+  const slots = new Set<TimeSlot>();
+  if (rx.scheduleSlot === 'morning') slots.add('morning');
+  if (rx.scheduleSlot === 'afternoon') slots.add('afternoon');
+  if (rx.scheduleSlot === 'evening' || rx.scheduleSlot === 'night') slots.add('night');
+
+  const timing = cleanText(rx.writtenTiming).toLowerCase();
+  const dashNotation = timing.match(/\b([0-2](?:\.5)?|½)\s*-\s*([0-2](?:\.5)?|½)\s*-\s*([0-2](?:\.5)?|½)\b/);
+  if (dashNotation) {
+    const [, m, a, n] = dashNotation;
+    if (m !== '0') slots.add('morning');
+    if (a !== '0') slots.add('afternoon');
+    if (n !== '0') slots.add('night');
+  }
+  if (/\b(thrice|three times|tds|tid|t\.d\.s)\b/.test(timing)) {
+    slots.add('morning');
+    slots.add('afternoon');
+    slots.add('night');
+  }
+  if (/\b(twice|two times|bd|bid|b\.d)\b/.test(timing)) {
+    slots.add('morning');
+    slots.add('night');
+  }
+  if (/\b(morning|breakfast)\b/.test(timing)) slots.add('morning');
+  if (/\b(afternoon|lunch)\b/.test(timing)) slots.add('afternoon');
+  if (/\b(evening|night|dinner|bedtime|hs)\b/.test(timing)) slots.add('night');
+
+  return slots.size > 0 ? [...slots] : null;
 }
 
 function arraysEqual(a: string[], b: string[]): boolean {
@@ -530,7 +566,7 @@ export function crossCheckOcrVsGemini(
 export function verifyDocument(
   extracted: ExtractionResult,
   savedPrescriptions: SavedPrescription[],
-  options: { referenceDate?: Date; ocrResults?: OcrResult[] } = {},
+  options: { referenceDate?: Date; ocrResults?: OcrResult[]; requestedSlot?: TimeSlot } = {},
 ): VerificationResult {
   const referenceDate = options.referenceDate ?? new Date();
 
@@ -823,6 +859,35 @@ export function verifyDocument(
       isExpired: false,
       suggestedReminder: null,
     };
+  }
+
+  // Right medicine, right time: the strip is on the prescription, but is it the one for the time the user asked about?
+  if (options.requestedSlot) {
+    const prescriptionSlots = slotsForPrescription(candidate);
+    if (prescriptionSlots && !prescriptionSlots.includes(options.requestedSlot)) {
+      const requested = options.requestedSlot;
+      const expectedMedicines = savedPrescriptions
+        .filter((rx) => rx !== candidate && (slotsForPrescription(rx) ?? []).includes(requested))
+        .map((rx) => rx.brandName);
+      return {
+        verdict: 'red',
+        reasonCode: 'WRONG_TIME_SLOT',
+        headline: `Not Now — This Is Your ${prescriptionSlots.join(' / ')} Medicine`,
+        guidance: `${candidate.brandName} is on your prescription, but for ${prescriptionSlots.join(' and ')}, not ${requested}. ${
+          expectedMedicines.length > 0
+            ? `Your ${requested} medicine is ${expectedMedicines.join(', ')}.`
+            : `No ${requested} medicine is saved in your confirmed records.`
+        } Do not take this one now.`,
+        matchedPrescription: candidate,
+        differences: [`Prescribed for ${prescriptionSlots.join(' and ')}, asked about ${requested}`],
+        requiresPharmacistConfirmation: false,
+        missingOrUnclearCriticalFields: [],
+        parsedExpiry,
+        isExpired: false,
+        suggestedReminder: null,
+        slotCheck: { requestedSlot: requested, prescriptionSlots, expectedMedicines },
+      };
+    }
   }
 
   // Active ingredients + strength + expiry all pass. Now check brand, formulation, dosage form, and non-critical legibility.

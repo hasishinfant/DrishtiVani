@@ -10,7 +10,10 @@ describe('synthetic demo scenarios', () => {
         const result = verifyDocument(
           scenario.extractionByLanguage(lang),
           scenario.syntheticSavedPrescriptions,
-          { referenceDate: new Date('2026-11-30T12:00:00Z') },
+          {
+            referenceDate: new Date('2026-11-30T12:00:00Z'),
+            ...(scenario.requestedSlot ? { requestedSlot: scenario.requestedSlot } : {}),
+          },
         );
         const expected = scenario.id === 'prescription-reminder' ? ['green', 'amber'] : [scenario.expectedVerdict];
         expect(expected).toContain(result.verdict);

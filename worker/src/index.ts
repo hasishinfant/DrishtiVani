@@ -620,6 +620,7 @@ export function createWorkerApp() {
 
     const result = verifyDocument(parsed.data.extracted, parsed.data.savedPrescriptions, {
       ocrResults: parsed.data.ocrResults,
+      requestedSlot: parsed.data.requestedSlot,
     });
     return c.json(result);
   });

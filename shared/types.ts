@@ -132,7 +132,11 @@ export type VerificationReasonCode =
   | 'CRITICAL_FIELDS_UNREADABLE'
   | 'PRESCRIPTION_TIMING_EXTRACTED'
   | 'LAB_REPORT_EXPLAINED'
-  | 'UNKNOWN_DOCUMENT';
+  | 'UNKNOWN_DOCUMENT'
+  | 'WRONG_TIME_SLOT';
+
+/** Coarse dose time used for the "right medicine, right time" check (evening counts as night). */
+export type TimeSlot = 'morning' | 'afternoon' | 'night';
 
 export interface SuggestedReminder {
   medicineName: string;
@@ -154,6 +158,12 @@ export interface VerificationResult {
   parsedExpiry: { month: number; year: number; formatted: string } | null;
   isExpired: boolean;
   suggestedReminder: SuggestedReminder | null;
+  /** Present when the user asked about a specific time and the strip belongs to a different one. */
+  slotCheck?: {
+    requestedSlot: TimeSlot;
+    prescriptionSlots: TimeSlot[];
+    expectedMedicines: string[];
+  };
 }
 
 export interface TranscribeResponse {

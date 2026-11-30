@@ -40,6 +40,18 @@ describe('DrishtiVani Low-Vision UI, Verdicts, Reminders & Data Deletion', () =>
     // The About button reopens it
     await user.click(screen.getByTestId('about-btn'));
     expect(screen.getByTestId('judge-intro')).toBeInTheDocument();
+
+    // Unique feature: on the prescription, but the wrong time -> "Not now", naming the right medicine
+    await user.click(screen.getByTestId('intro-scenario-wrong-time-red'));
+    await waitFor(() => {
+      const card = screen.getByTestId('verdict-card');
+      expect(card).toHaveAttribute('data-verdict', 'red');
+      expect(card).toHaveTextContent('Not Now — Wrong Time');
+      expect(screen.getByTestId('verdict-explanation')).toHaveTextContent(
+        'Amlopress 5 is your morning medicine, not your night medicine',
+      );
+      expect(screen.getByTestId('verdict-explanation')).toHaveTextContent('Your night medicine is Glycomet-SR 500');
+    });
   });
 
   it('keeps Elder Home Screen clean and switches languages inside Caregiver modal', async () => {

@@ -1,7 +1,13 @@
-import type { SupportedLanguage } from '../../shared/types.ts';
+import type { SupportedLanguage, TimeSlot } from '../../shared/types.ts';
 
 export interface LanguageStrings {
   nativeName: string;
+  /** Spoken when the strip is on the prescription but for a different time. {found} {foundSlot} {asked} */
+  wrongSlotTemplate: string;
+  /** {asked} {expected} */
+  wrongSlotExpected: string;
+  slotNames: Record<TimeSlot, string>;
+  notNowLabel: string;
   englishName: string;
   appName: string;
   tagline: string;
@@ -44,6 +50,10 @@ export interface LanguageStrings {
 export const TRANSLATIONS: Record<SupportedLanguage, LanguageStrings> = {
   'en-IN': {
     nativeName: 'English',
+    wrongSlotTemplate: 'Stop. {found} is your {foundSlot} medicine, not your {asked} medicine. Do not take it now.',
+    wrongSlotExpected: 'Your {asked} medicine is {expected}.',
+    slotNames: { morning: 'morning', afternoon: 'afternoon', night: 'night' },
+    notNowLabel: 'Not Now — Wrong Time',
     englishName: 'English',
     appName: 'DrishtiVani',
     tagline: 'Voice Health Companion',
@@ -89,6 +99,10 @@ export const TRANSLATIONS: Record<SupportedLanguage, LanguageStrings> = {
   },
   'kn-IN': {
     nativeName: 'ಕನ್ನಡ',
+    wrongSlotTemplate: 'ನಿಲ್ಲಿ. {found} ನಿಮ್ಮ {foundSlot} ಮಾತ್ರೆ, {asked} ಮಾತ್ರೆ ಅಲ್ಲ. ಈಗ ತೆಗೆದುಕೊಳ್ಳಬೇಡಿ.',
+    wrongSlotExpected: 'ನಿಮ್ಮ {asked} ಮಾತ್ರೆ {expected}.',
+    slotNames: { morning: 'ಬೆಳಿಗ್ಗೆಯ', afternoon: 'ಮಧ್ಯಾಹ್ನದ', night: 'ರಾತ್ರಿಯ' },
+    notNowLabel: 'ಈಗ ಅಲ್ಲ — ತಪ್ಪು ಸಮಯ',
     englishName: 'Kannada',
     appName: 'ದೃಷ್ಟಿವಾಣಿ',
     tagline: 'ಧ್ವನಿ ಆರೋಗ್ಯ ಸಹಾಯಕ',
@@ -134,6 +148,10 @@ export const TRANSLATIONS: Record<SupportedLanguage, LanguageStrings> = {
   },
   'ta-IN': {
     nativeName: 'தமிழ்',
+    wrongSlotTemplate: 'நிறுத்துங்கள். {found} உங்கள் {foundSlot} மாத்திரை, {asked} மாத்திரை அல்ல. இப்போது எடுக்காதீர்கள்.',
+    wrongSlotExpected: 'உங்கள் {asked} மாத்திரை {expected}.',
+    slotNames: { morning: 'காலை', afternoon: 'மதிய', night: 'இரவு' },
+    notNowLabel: 'இப்போது அல்ல — தவறான நேரம்',
     englishName: 'Tamil',
     appName: 'திருஷ்டிவாணி',
     tagline: 'குரல் சுகாதார துணை',
@@ -179,6 +197,10 @@ export const TRANSLATIONS: Record<SupportedLanguage, LanguageStrings> = {
   },
   'hi-IN': {
     nativeName: 'हिन्दी',
+    wrongSlotTemplate: 'रुकिए। {found} आपकी {foundSlot} की दवा है, {asked} की नहीं। इसे अभी न लें।',
+    wrongSlotExpected: 'आपकी {asked} की दवा {expected} है।',
+    slotNames: { morning: 'सुबह', afternoon: 'दोपहर', night: 'रात' },
+    notNowLabel: 'अभी नहीं — गलत समय',
     englishName: 'Hindi',
     appName: 'दृष्टिवाणी',
     tagline: 'आवाज़ स्वास्थ्य साथी',

@@ -184,6 +184,7 @@ export const VerifyRequestSchema = z.object({
   extracted: ExtractionResultSchema,
   savedPrescriptions: z.array(SavedPrescriptionSchema),
   ocrResults: z.array(OcrResultSchema).optional(),
+  requestedSlot: z.enum(['morning', 'afternoon', 'night']).optional(),
 });
 
 export const TtsRequestSchema = z.object({

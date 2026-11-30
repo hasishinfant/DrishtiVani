@@ -1,4 +1,9 @@
-import type { SavedPrescription, SupportedLanguage } from '../../shared/types.ts';
+import type {
+  SavedPrescription,
+  SupportedLanguage,
+  TimeSlot,
+  VerificationResult,
+} from '../../shared/types.ts';
 import { TRANSLATIONS } from '../i18n/translations.ts';
 
 export type VoiceIntent =
@@ -109,4 +114,69 @@ export function buildTonightsScheduleSpeech(
     summaryText: `${strings.tonightMedsPrefix} ${list}.`,
     eveningItems,
   };
+}
+
+const SLOT_WORDS: Array<{ slot: TimeSlot; patterns: RegExp[] }> = [
+  {
+    slot: 'night',
+    patterns: [
+      /\b(night|evening|dinner|bedtime|tonight)\b/i,
+      /\b(raat|rat|raatri|sham|shaam)\b/i,
+      /(रात|शाम)/,
+      /(ರಾತ್ರಿ|ಸಂಜೆ)/,
+      /(இரவு|மாலை|இன்றிரவு)/,
+    ],
+  },
+  {
+    slot: 'morning',
+    patterns: [/\b(morning|breakfast)\b/i, /\b(subah|subha)\b/i, /(सुबह|नाश्त)/, /(ಬೆಳಿಗ್ಗೆ|ಬೆಳಗ್ಗೆ|ಬೆಳಗಿನ)/, /(காலை)/],
+  },
+  {
+    slot: 'afternoon',
+    patterns: [/\b(afternoon|lunch)\b/i, /\b(dopahar|dopehar)\b/i, /(दोपहर)/, /(ಮಧ್ಯಾಹ್ನ)/, /(மதிய)/],
+  },
+];
+
+const NOW_PATTERNS = [/\b(now|right now)\b/i, /\b(abhi)\b/i, /(अभी)/, /(ಈಗ)/, /(இப்போது|இப்ப)/];
+
+export function slotForClock(now: Date): TimeSlot {
+  const hour = now.getHours();
+  if (hour >= 5 && hour < 11) return 'morning';
+  if (hour >= 11 && hour < 16) return 'afternoon';
+  return 'night';
+}
+
+/**
+ * The dose time the user is asking about, if any. Only explicit time words (or "now") trigger the
+ * right-medicine-right-time check, so a plain "is this my diabetes tablet?" is never flagged as wrong time.
+ */
+export function extractRequestedSlot(transcript: string, now: Date = new Date()): TimeSlot | null {
+  const text = transcript.trim();
+  if (!text) return null;
+  for (const { slot, patterns } of SLOT_WORDS) {
+    if (patterns.some((re) => re.test(text))) return slot;
+  }
+  if (NOW_PATTERNS.some((re) => re.test(text))) return slotForClock(now);
+  return null;
+}
+
+/** Native-language speech for a WRONG_TIME_SLOT verdict, or null for any other verdict. */
+export function buildWrongSlotSpeech(
+  verification: VerificationResult,
+  language: SupportedLanguage,
+): string | null {
+  if (verification.reasonCode !== 'WRONG_TIME_SLOT' || !verification.slotCheck) return null;
+  const strings = TRANSLATIONS[language];
+  const { requestedSlot, prescriptionSlots, expectedMedicines } = verification.slotCheck;
+  const found = verification.matchedPrescription?.brandName ?? '';
+  const foundSlot = prescriptionSlots.map((s) => strings.slotNames[s]).join(' / ');
+  const asked = strings.slotNames[requestedSlot];
+  let speech = strings.wrongSlotTemplate
+    .replace('{found}', found)
+    .replace('{foundSlot}', foundSlot)
+    .replace('{asked}', asked);
+  if (expectedMedicines.length > 0) {
+    speech += ` ${strings.wrongSlotExpected.replace('{asked}', asked).replace('{expected}', expectedMedicines.join(', '))}`;
+  }
+  return speech;
 }

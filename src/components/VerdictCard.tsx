@@ -15,6 +15,7 @@ import type {
   VerificationResult,
 } from '../../shared/types.ts';
 import { TRANSLATIONS } from '../i18n/translations.ts';
+import { buildWrongSlotSpeech } from '../utils/intentGuard.ts';
 
 interface VerdictCardProps {
   language: SupportedLanguage;
@@ -74,7 +75,7 @@ export function VerdictCard({
       border: 'border-rose-400',
       bg: 'bg-rose-950/95',
       badgeBg: 'bg-rose-400 text-black',
-      label: t.verdictRed,
+      label: verification.reasonCode === 'WRONG_TIME_SLOT' ? t.notNowLabel : t.verdictRed,
       Icon: ShieldAlert,
     },
     lab_info: {
@@ -162,7 +163,7 @@ export function VerdictCard({
         data-testid="verdict-explanation"
         className="text-[26px] leading-snug font-semibold text-white"
       >
-        {extraction.plain_explanation_native_script}
+        {buildWrongSlotSpeech(verification, language) ?? extraction.plain_explanation_native_script}
       </p>
 
       <p className="text-2xl leading-snug text-slate-100">{verification.guidance}</p>

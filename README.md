@@ -2,7 +2,7 @@
 
 **Point your phone at a medicine strip and ask in your language: "Is this the medicine my doctor prescribed?"**
 
-🔗 **Live demo:** https://drishtivani.drishtivani.workers.dev — open it, pick a language, and tap any of the 5 sample strips (no real medicine needed). Or tap **Use my camera (live)** and hold up a strip.
+🔗 **Live demo:** https://drishtivani.drishtivani.workers.dev — open it, pick a language, and tap any of the 6 sample strips (no real medicine needed). Or tap **Use my camera (live)** and hold up a strip.
 
 ## The problem
 Older adults with weak near vision cannot read the tiny print on shiny medicine strips. Pharmacies often hand over a **different brand** than the one on the prescription, strips get cut, and family is not always there to check. A wrong strength or an expired strip can go unnoticed.
@@ -17,14 +17,17 @@ Hold the strip to the camera and speak in **Kannada, Tamil, Hindi or English**. 
 It also reads a prescription's written timing ("after dinner") and sets a reminder **only after the user says yes**.
 
 ## Core innovation
+★ **Right medicine, right time (only in DrishtiVani).** Other apps ask *"is this medicine on my list?"* and would say yes to the morning blood-pressure tablet at 8 PM. DrishtiVani checks the strip in your hand **at the moment you take it** against the dose that is due: *"Stop. Amlopress 5 is your morning medicine, not your night medicine. Your night medicine is Glycomet-SR 500."* It is the hospital "right drug, right time" bedside check, brought home by voice, with no barcodes. It understands "1-0-1", twice daily and meal timings, and only runs when you ask about a time ("my night tablet", "can I take this now?"), so it never wrongly blocks a strip you are just checking.
+
 1. **It checks, not just reads.** The printed composition (active ingredient, strength, SR/IR release type, expiry) is compared with the prescription the caregiver confirmed, so a different brand name cannot fool it.
 2. **AI never decides safety.** Live on-camera OCR (PaddleOCR) and Gemini must agree, and fixed, unit-tested TypeScript rules give the verdict ([`shared/verifyEngine.ts`](./shared/verifyEngine.ts)). When the readers disagree or text is unclear, it says "Unable to verify" and never guesses or auto-corrects.
 3. **Voice-first in 4 Indian languages.** Real-time streaming speech recognition (Sarvam Saaras v4) and natural Indian voices (Sarvam Bulbul v4), with barge-in.
 
-## Try these 5 sample strips (synthetic, run through the real engine)
+## Try these 6 sample strips (synthetic, run through the real engine)
 | Sample | Expected answer |
 |---|---|
 | Glycomet-SR 500 vs prescribed Glycomet-SR 500 | 🟢 Matches |
+| ★ Amlopress 5 (morning BP tablet), asked "Is this my night tablet?" | 🔴 Not now: "your night medicine is Glycomet-SR 500" |
 | Obimet SR 500 vs prescribed Glycomet-SR 500 | 🟠 Same medicine, different brand |
 | Glycomet-SR **1000** vs prescribed 500 mg | 🔴 Wrong strength, do not take |
 | Cut strip, expiry missing | 🔴 Unable to verify (never assumed safe) |
