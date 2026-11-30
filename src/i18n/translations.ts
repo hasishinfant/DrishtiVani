@@ -17,6 +17,10 @@ export interface LanguageStrings {
   externalAiNotice: string;
   demoModeBanner: string;
   youAskedLabel: string;
+  familyAlertBtn: string;
+  /** {name} */
+  familyAlertOpened: string;
+  familyAlertNoContact: string;
   quotaFallbackBanner: string;
   offlineBanner: string;
   holdSteadySpeak: string;
@@ -52,6 +56,9 @@ export const TRANSLATIONS: Record<SupportedLanguage, LanguageStrings> = {
   'en-IN': {
     nativeName: 'English',
     youAskedLabel: 'You asked',
+    familyAlertBtn: 'Tell my family',
+    familyAlertOpened: 'I have opened WhatsApp with a message for {name}. Please tap send.',
+    familyAlertNoContact: 'No family contact saved yet. Ask your family to add one in settings.',
     wrongSlotTemplate: 'Stop. {found} is your {foundSlot} medicine, not your {asked} medicine. Do not take it now.',
     wrongSlotExpected: 'Your {asked} medicine is {expected}.',
     slotNames: { morning: 'morning', afternoon: 'afternoon', night: 'night' },
@@ -102,6 +109,9 @@ export const TRANSLATIONS: Record<SupportedLanguage, LanguageStrings> = {
   'kn-IN': {
     nativeName: 'ಕನ್ನಡ',
     youAskedLabel: 'ನೀವು ಕೇಳಿದ್ದು',
+    familyAlertBtn: 'ಮನೆಯವರಿಗೆ ತಿಳಿಸಿ',
+    familyAlertOpened: '{name} ಅವರಿಗೆ ಸಂದೇಶದೊಂದಿಗೆ ವಾಟ್ಸ್‌ಆಪ್ ತೆರೆದಿದ್ದೇನೆ. ದಯವಿಟ್ಟು ಕಳುಹಿಸು ಒತ್ತಿ.',
+    familyAlertNoContact: 'ಇನ್ನೂ ಕುಟುಂಬದ ಸಂಪರ್ಕ ಉಳಿಸಿಲ್ಲ. ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಸೇರಿಸಲು ಮನೆಯವರನ್ನು ಕೇಳಿ.',
     wrongSlotTemplate: 'ನಿಲ್ಲಿ. {found} ನಿಮ್ಮ {foundSlot} ಮಾತ್ರೆ, {asked} ಮಾತ್ರೆ ಅಲ್ಲ. ಈಗ ತೆಗೆದುಕೊಳ್ಳಬೇಡಿ.',
     wrongSlotExpected: 'ನಿಮ್ಮ {asked} ಮಾತ್ರೆ {expected}.',
     slotNames: { morning: 'ಬೆಳಿಗ್ಗೆಯ', afternoon: 'ಮಧ್ಯಾಹ್ನದ', night: 'ರಾತ್ರಿಯ' },
@@ -152,6 +162,9 @@ export const TRANSLATIONS: Record<SupportedLanguage, LanguageStrings> = {
   'ta-IN': {
     nativeName: 'தமிழ்',
     youAskedLabel: 'நீங்கள் கேட்டது',
+    familyAlertBtn: 'குடும்பத்திடம் சொல்லுங்கள்',
+    familyAlertOpened: '{name} அவர்களுக்கு செய்தியுடன் வாட்ஸ்அப் திறந்துள்ளேன். அனுப்பு என்பதை அழுத்துங்கள்.',
+    familyAlertNoContact: 'குடும்பத் தொடர்பு இன்னும் சேமிக்கப்படவில்லை. அமைப்புகளில் சேர்க்க குடும்பத்தினரிடம் கேளுங்கள்.',
     wrongSlotTemplate: 'நிறுத்துங்கள். {found} உங்கள் {foundSlot} மாத்திரை, {asked} மாத்திரை அல்ல. இப்போது எடுக்காதீர்கள்.',
     wrongSlotExpected: 'உங்கள் {asked} மாத்திரை {expected}.',
     slotNames: { morning: 'காலை', afternoon: 'மதிய', night: 'இரவு' },
@@ -202,6 +215,9 @@ export const TRANSLATIONS: Record<SupportedLanguage, LanguageStrings> = {
   'hi-IN': {
     nativeName: 'हिन्दी',
     youAskedLabel: 'आपने पूछा',
+    familyAlertBtn: 'परिवार को बताएँ',
+    familyAlertOpened: 'मैंने {name} के लिए संदेश के साथ व्हाट्सऐप खोल दिया है। कृपया भेजें दबाएँ।',
+    familyAlertNoContact: 'अभी कोई पारिवारिक संपर्क सहेजा नहीं गया है। परिवार से सेटिंग्स में जोड़ने को कहें।',
     wrongSlotTemplate: 'रुकिए। {found} आपकी {foundSlot} की दवा है, {asked} की नहीं। इसे अभी न लें।',
     wrongSlotExpected: 'आपकी {asked} की दवा {expected} है।',
     slotNames: { morning: 'सुबह', afternoon: 'दोपहर', night: 'रात' },

@@ -107,12 +107,20 @@ export interface VoiceOption {
   style: string;
 }
 
+/** Family member who receives a Family Alert on WhatsApp (stored only on the device). */
+export interface FamilyContact {
+  name: string;
+  phone: string;
+  language: SupportedLanguage;
+}
+
 export interface UserPreferences {
   id: 'primary';
   language: SupportedLanguage;
   keytermsConsent: boolean;
   highContrastConfirmed: boolean;
   voiceByLanguage?: Partial<Record<SupportedLanguage, string>>;
+  familyContact?: FamilyContact;
   updatedAt: string;
 }
 

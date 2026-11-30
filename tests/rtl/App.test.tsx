@@ -56,6 +56,29 @@ describe('DrishtiVani Low-Vision UI, Verdicts, Reminders & Data Deletion', () =>
     });
   });
 
+  it('Family Alert: saved contact gets a WhatsApp message in their language on a red verdict', async () => {
+    const openSpy = vi.spyOn(window, 'open').mockReturnValue({} as Window);
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByTestId('caregiver-drawer-toggle'));
+    await user.type(screen.getByTestId('family-name-input'), 'Ravi');
+    await user.type(screen.getByTestId('family-phone-input'), '98765 43210');
+    await user.click(screen.getByTestId('family-lang-kn-IN'));
+    await user.click(screen.getByTestId('family-save-btn'));
+    await waitFor(() => expect(screen.getByTestId('family-save-btn')).toHaveTextContent('Saved'));
+
+    await user.click(screen.getByTestId('demo-scenario-wrong-strength-red'));
+    await waitFor(() => expect(screen.getByTestId('verdict-card')).toHaveAttribute('data-verdict', 'red'));
+    await user.click(screen.getByTestId('family-alert-btn'));
+
+    expect(openSpy).toHaveBeenCalledTimes(1);
+    const url = String(openSpy.mock.calls[0][0]);
+    expect(url.startsWith('https://wa.me/919876543210?text=')).toBe(true);
+    expect(decodeURIComponent(url.split('text=')[1])).toContain('ದೃಷ್ಟಿವಾಣಿ ಕುಟುಂಬ ಎಚ್ಚರಿಕೆ');
+    openSpy.mockRestore();
+  });
+
   it('keeps Elder Home Screen clean and switches languages inside Caregiver modal', async () => {
     const user = userEvent.setup();
     render(<App />);

@@ -62,6 +62,7 @@ import {
   detectSpokenLanguage,
   extractRequestedSlot,
 } from './utils/intentGuard.ts';
+import { buildFamilyAlertMessage, buildWhatsAppLink, shouldOfferFamilyAlert } from './utils/familyAlert.ts';
 import { scheduleConfirmedReminder } from './utils/notifications.ts';
 import { RealtimeSttSession } from './utils/realtimeStt.ts';
 import {
@@ -400,6 +401,36 @@ export function App() {
     [speakText, t.reminderSavedFeedback],
   );
 
+  /** Family Alert: open WhatsApp with a ready message in the family member's language (one tap to send). */
+  const handleFamilyAlert = useCallback(
+    (speechLanguage?: SupportedLanguage) => {
+      const lang = speechLanguage ?? language;
+      const tt = TRANSLATIONS[lang];
+      if (!activeResult || !shouldOfferFamilyAlert(activeResult.verification)) return;
+      const contact = prefs?.familyContact;
+      const link = contact
+        ? buildWhatsAppLink(
+            contact,
+            buildFamilyAlertMessage(activeResult.verification, activeResult.extraction, contact.language),
+          )
+        : null;
+      if (!contact || !link) {
+        setStatusBanner({ kind: 'warning', message: tt.familyAlertNoContact });
+        setDrawerOpen(true);
+        void speakText(tt.familyAlertNoContact, 0.85, { langOverride: lang });
+        return;
+      }
+      const opened = window.open(link, '_blank', 'noopener');
+      const said = tt.familyAlertOpened.replace('{name}', contact.name);
+      setStatusBanner({
+        kind: 'info',
+        message: opened === null ? `${tt.familyAlertBtn}: WhatsApp → ${contact.name}` : said,
+      });
+      void speakText(said, 0.85, { langOverride: lang });
+    },
+    [activeResult, language, prefs?.familyContact, speakText],
+  );
+
   const handleFinalUtterance = useCallback(
     async (
       transcript: string,
@@ -443,6 +474,12 @@ export function App() {
           setPendingReminder(null);
           setStatusBanner({ kind: 'info', message: 'Reminder was not saved.' });
           updateTurnState('IDLE');
+          return;
+        }
+
+        if (intent.type === 'family_alert' && activeResult) {
+          updateTurnState('IDLE');
+          handleFamilyAlert(lang);
           return;
         }
 
@@ -575,9 +612,11 @@ export function App() {
       }
     },
     [
+      activeResult,
       autoDetectLanguage,
       cameraState,
       handleConfirmReminder,
+      handleFamilyAlert,
       language,
       pendingReminder,
       prescriptions,
@@ -1071,6 +1110,7 @@ export function App() {
               verification={activeResult.verification}
               isDemo={activeResult.isDemo}
               askedQuestion={activeResult.askedQuestion ?? null}
+              onFamilyAlert={() => handleFamilyAlert()}
               demoImageUrl={activeResult.demoImageUrl}
               spokenEngineLabel={spokenEngineLabel}
               showDebugInfo={showDebugOverlay}
@@ -1234,6 +1274,10 @@ export function App() {
         }}
         onDeleteAllLocalData={handleDeleteAllData}
         dataDeletedBanner={dataDeletedBanner}
+        familyContact={prefs?.familyContact ?? null}
+        onSaveFamilyContact={async (contact) => {
+          await updatePreferences({ familyContact: contact });
+        }}
       />
 
       <JudgeIntro

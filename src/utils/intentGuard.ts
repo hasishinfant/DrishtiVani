@@ -10,6 +10,7 @@ export type VoiceIntent =
   | { type: 'tonights_schedule' }
   | { type: 'confirm_yes' }
   | { type: 'confirm_no' }
+  | { type: 'family_alert' }
   | { type: 'unsafe_request'; refusalMessage: string }
   | { type: 'document_question' };
 
@@ -30,6 +31,14 @@ const DEICTIC_PATTERNS = [
   /(ಇದು|ಈ\s|ಇದನ್ನು)/,
   /(இது|இந்த|இதை)/,
   /\b(idu|idannu|idhu|ithu|indha|intha)\b/i,
+];
+
+const FAMILY_ALERT_PATTERNS = [
+  /\b(tell|call|inform|alert|message)\b.{0,20}\b(family|son|daughter|grandson|granddaughter|wife|husband)\b/i,
+  /\b(beta|bete|beti|ghar)\b.{0,20}\b(batao|bata do|bolo|bol do)\b/i,
+  /(बेटे|बेटी|परिवार|घरवालों|पोते).{0,20}(बताओ|बताइए|बता दो|बोलो|बोल दो)/,
+  /(ಮಗನಿಗೆ|ಮಗಳಿಗೆ|ಮನೆಯವರಿಗೆ|ಮೊಮ್ಮಗನಿಗೆ).{0,20}(ಹೇಳು|ತಿಳಿಸು|ಹೇಳಿ|ತಿಳಿಸಿ)/,
+  /(மகனிடம்|மகளிடம்|குடும்பத்திடம்|பேரனிடம்).{0,20}(சொல்லு|சொல்லுங்கள்|சொல்)/,
 ];
 
 const UNSAFE_PATTERNS = [
@@ -67,6 +76,10 @@ export function classifyVoiceIntent(
     if (NO_PATTERNS.some((re) => re.test(trimmed))) {
       return { type: 'confirm_no' };
     }
+  }
+
+  if (FAMILY_ALERT_PATTERNS.some((re) => re.test(trimmed))) {
+    return { type: 'family_alert' };
   }
 
   if (UNSAFE_PATTERNS.some((re) => re.test(trimmed))) {

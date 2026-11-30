@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import type {
+  FamilyContact,
   MedicationReminder,
   SavedPrescription,
   SupportedLanguage,
@@ -44,6 +45,8 @@ interface CaregiverDrawerProps {
   onLoadSampleRecords: () => Promise<void>;
   onDeleteAllLocalData: () => Promise<void>;
   dataDeletedBanner: string | null;
+  familyContact?: FamilyContact | null;
+  onSaveFamilyContact: (contact: FamilyContact) => Promise<void>;
 }
 
 export function CaregiverDrawer({
@@ -70,6 +73,8 @@ export function CaregiverDrawer({
   onLoadSampleRecords,
   onDeleteAllLocalData,
   dataDeletedBanner,
+  familyContact,
+  onSaveFamilyContact,
 }: CaregiverDrawerProps) {
   const t = TRANSLATIONS[language];
 
@@ -83,6 +88,12 @@ export function CaregiverDrawer({
     'night',
   );
   const [confirmEraseArmed, setConfirmEraseArmed] = useState(false);
+  const [familyName, setFamilyName] = useState(familyContact?.name ?? '');
+  const [familyPhone, setFamilyPhone] = useState(familyContact?.phone ?? '');
+  const [familyLanguage, setFamilyLanguage] = useState<SupportedLanguage>(
+    familyContact?.language ?? language,
+  );
+  const [familySaved, setFamilySaved] = useState(false);
 
   if (!open) return null;
 
@@ -189,6 +200,77 @@ export function CaregiverDrawer({
               </button>
             )}
           </div>
+
+          {/* Family Alert contact (stored only on this device) */}
+          <form
+            data-testid="family-contact-form"
+            className="space-y-3 border-t border-slate-800 pt-5"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!familyName.trim() || familyPhone.replace(/\D/g, '').length < 10) return;
+              await onSaveFamilyContact({
+                name: familyName.trim(),
+                phone: familyPhone.trim(),
+                language: familyLanguage,
+              });
+              setFamilySaved(true);
+            }}
+          >
+            <h3 className="text-2xl font-extrabold text-emerald-300">Family Alert (WhatsApp)</h3>
+            <p className="text-lg text-slate-300">
+              When DrishtiVani says “stop” or “check first”, one tap sends this person a WhatsApp
+              message in their language. Saved only on this phone; nothing is sent without a tap.
+            </p>
+            <input
+              data-testid="family-name-input"
+              value={familyName}
+              onChange={(e) => {
+                setFamilyName(e.target.value);
+                setFamilySaved(false);
+              }}
+              placeholder="Name (e.g. Ravi, son)"
+              className="w-full min-h-[52px] rounded-xl border-2 border-slate-600 bg-slate-950 px-4 text-xl text-white"
+            />
+            <input
+              data-testid="family-phone-input"
+              value={familyPhone}
+              inputMode="tel"
+              onChange={(e) => {
+                setFamilyPhone(e.target.value);
+                setFamilySaved(false);
+              }}
+              placeholder="WhatsApp number (e.g. 98765 43210)"
+              className="w-full min-h-[52px] rounded-xl border-2 border-slate-600 bg-slate-950 px-4 text-xl text-white"
+            />
+            <div role="group" aria-label="Family member's language" className="grid grid-cols-4 gap-2">
+              {LANGUAGE_OPTIONS.map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  data-testid={`family-lang-${code}`}
+                  aria-pressed={familyLanguage === code}
+                  onClick={() => {
+                    setFamilyLanguage(code);
+                    setFamilySaved(false);
+                  }}
+                  className={`min-h-[52px] rounded-2xl border-2 px-1 text-lg font-extrabold ${
+                    familyLanguage === code
+                      ? 'border-sky-400 bg-sky-400 text-black'
+                      : 'border-slate-600 bg-slate-900 text-white'
+                  }`}
+                >
+                  {TRANSLATIONS[code].nativeName}
+                </button>
+              ))}
+            </div>
+            <button
+              type="submit"
+              data-testid="family-save-btn"
+              className="w-full min-h-[56px] rounded-2xl bg-emerald-400 px-5 text-xl font-extrabold text-black hover:bg-emerald-300"
+            >
+              {familySaved ? '✓ Saved' : 'Save family contact'}
+            </button>
+          </form>
 
           {/* 2. Zero-Key Synthetic Demo Mode */}
           <div className="space-y-3 border-t border-slate-800 pt-5">

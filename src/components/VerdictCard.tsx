@@ -1,5 +1,6 @@
 import {
   AlertTriangle,
+  Users,
   BellPlus,
   CheckCircle2,
   ClipboardList,
@@ -15,6 +16,7 @@ import type {
   VerificationResult,
 } from '../../shared/types.ts';
 import { TRANSLATIONS } from '../i18n/translations.ts';
+import { shouldOfferFamilyAlert } from '../utils/familyAlert.ts';
 import { buildWrongSlotSpeech } from '../utils/intentGuard.ts';
 
 interface VerdictCardProps {
@@ -24,6 +26,7 @@ interface VerdictCardProps {
   isDemo: boolean;
   demoImageUrl?: string | null;
   askedQuestion?: string | null;
+  onFamilyAlert?: () => void;
   spokenEngineLabel: string | null;
   showDebugInfo?: boolean;
   pendingReminder: SuggestedReminder | null;
@@ -44,6 +47,7 @@ export function VerdictCard({
   isDemo,
   demoImageUrl,
   askedQuestion,
+  onFamilyAlert,
   spokenEngineLabel,
   showDebugInfo = false,
   pendingReminder,
@@ -182,6 +186,19 @@ export function VerdictCard({
       </p>
 
       <p className="text-2xl leading-snug text-slate-100">{verification.guidance}</p>
+
+      {onFamilyAlert && shouldOfferFamilyAlert(verification) && (
+        <button
+          type="button"
+          data-testid="family-alert-btn"
+          onClick={onFamilyAlert}
+          className="w-full min-h-[72px] inline-flex items-center justify-center gap-3 rounded-2xl border-4 border-emerald-200 bg-emerald-400 px-5 py-3 text-2xl font-extrabold text-black hover:bg-emerald-300"
+        >
+          <Users className="h-8 w-8 shrink-0" aria-hidden="true" />
+          <span>{t.familyAlertBtn}</span>
+          <span className="rounded-lg bg-white/15 px-2 py-0.5 text-base font-bold">WhatsApp</span>
+        </button>
+      )}
 
       {verification.differences.length > 0 && (
         <ul className="list-disc pl-6 space-y-1 text-xl text-amber-200">
