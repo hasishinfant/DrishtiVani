@@ -14,3 +14,4 @@ ocr-service/models
 .pytest_cache
 .DS_Store
 *.tsbuildinfo
+*.tmp.mjs

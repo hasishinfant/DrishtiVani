@@ -1,5 +1,7 @@
 # DrishtiVani — See. Understand. Remember.
 
+> A voice-first app for Indian elders: point your phone at a medicine strip, ask in Kannada, Tamil, Hindi or English, and hear whether it's the right medicine, at the right strength, for right now.
+
 **Point your phone at a medicine strip and ask in your language: "Is this the medicine my doctor prescribed?"**
 
 🔗 **Live demo:** https://drishtivani.drishtivani.workers.dev — open it, pick a language, and tap any of the 6 sample strips (no real medicine needed). Or tap **Use my camera (live)** and hold up a strip.
