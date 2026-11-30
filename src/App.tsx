@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   AlertCircle,
-  Camera,
   CameraOff,
   Info,
   Mic,
@@ -851,33 +850,7 @@ export function App() {
   };
 
   return (
-    <div className="relative min-h-dvh w-full bg-[#070B12] text-white flex flex-col overflow-x-hidden">
-      {/* Live Camera Preview Backdrop */}
-      <div className="fixed inset-0 z-0 bg-[#070B12]">
-        <video
-          ref={videoRef}
-          data-testid="live-camera-video"
-          autoPlay
-          playsInline
-          muted
-          className={`h-full w-full object-cover transition-opacity duration-300 ${
-            cameraState === 'active' ? 'opacity-60' : 'opacity-0'
-          }`}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#070B12]/80 via-[#070B12]/35 to-[#070B12]/90" />
-      </div>
-
-      {/* Live PaddleOCR detection boxes: shown during every live camera turn, not only in debug mode */}
-      {(showDebugOverlay ||
-        (cameraState === 'active' &&
-          (turnState === 'LISTENING' ||
-            turnState === 'PROCESSING' ||
-            turnState === 'ANALYZING' ||
-            turnState === 'GENERATING_RESPONSE' ||
-            (turnState === 'SPEAKING' && activeResult !== null && !activeResult.isDemo)))) && (
-        <OcrOverlay ocrResult={latestOcrResult} />
-      )}
-
+    <div className="relative min-h-dvh w-full bg-[#FBF7EF] text-white flex flex-col overflow-x-hidden">
       <canvas ref={canvasRef} className="hidden" aria-hidden="true" />
 
       <main className="relative z-10 mx-auto flex w-full max-w-2xl flex-1 flex-col justify-between gap-4 px-4 py-4">
@@ -885,27 +858,6 @@ export function App() {
         <header className="space-y-3">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div
-                data-testid="camera-status-badge"
-                title={
-                  cameraState === 'active'
-                    ? t.cameraActive
-                    : cameraState === 'denied'
-                      ? t.cameraDenied
-                      : t.cameraUnavailable
-                }
-                className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 ${
-                  cameraState === 'active'
-                    ? 'border-emerald-400 bg-emerald-950/90 text-emerald-300'
-                    : 'border-rose-400 bg-rose-950/90 text-rose-300'
-                }`}
-              >
-                {cameraState === 'active' ? (
-                  <Camera className="h-5 w-5" aria-hidden="true" />
-                ) : (
-                  <CameraOff className="h-5 w-5" aria-hidden="true" />
-                )}
-              </div>
               <h1 className="truncate text-[28px] font-extrabold tracking-tight text-white">
                 {t.appName}
               </h1>
@@ -1014,6 +966,49 @@ export function App() {
           )}
         </header>
 
+        {/* Framed live camera: a window on the page instead of a dark full-screen backdrop */}
+        <section
+          data-testid="camera-status-badge"
+          title={
+            cameraState === 'active'
+              ? t.cameraActive
+              : cameraState === 'denied'
+                ? t.cameraDenied
+                : t.cameraUnavailable
+          }
+          aria-label={cameraState === 'active' ? t.cameraActive : t.cameraUnavailable}
+          className={`relative h-[34vh] min-h-[220px] w-full overflow-hidden rounded-3xl border-4 bg-slate-800 ${
+            cameraState === 'active' ? 'border-slate-600' : 'border-rose-400'
+          }`}
+        >
+          <video
+            ref={videoRef}
+            data-testid="live-camera-video"
+            autoPlay
+            playsInline
+            muted
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
+              cameraState === 'active' ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+          {cameraState !== 'active' && (
+            <div className="absolute inset-0 flex items-center justify-center gap-3 p-6 text-center text-xl font-bold text-slate-300">
+              <CameraOff className="h-8 w-8 shrink-0" aria-hidden="true" />
+              <span>{cameraState === 'denied' ? t.cameraDenied : t.cameraUnavailable}</span>
+            </div>
+          )}
+          {/* Live PaddleOCR detection boxes: shown during every live camera turn, not only in debug mode */}
+          {(showDebugOverlay ||
+            (cameraState === 'active' &&
+              (turnState === 'LISTENING' ||
+                turnState === 'PROCESSING' ||
+                turnState === 'ANALYZING' ||
+                turnState === 'GENERATING_RESPONSE' ||
+                (turnState === 'SPEAKING' && activeResult !== null && !activeResult.isDemo)))) && (
+            <OcrOverlay ocrResult={latestOcrResult} />
+          )}
+        </section>
+
         {/* Center: Verdict Card or Clean Camera Framing Guide */}
         <div className="my-auto space-y-4">
           {activeResult ? (
@@ -1110,7 +1105,7 @@ export function App() {
                     ? 'border-slate-500 bg-slate-700 text-slate-200 cursor-wait'
                     : turnState === 'SPEAKING'
                       ? 'border-sky-200 bg-sky-400 text-black'
-                      : 'border-emerald-200 bg-emerald-400 text-black hover:bg-emerald-300'
+                      : 'border-sky-200 bg-sky-400 text-black hover:bg-sky-100'
               }`}
             >
               {turnState === 'LISTENING' || turnState === 'CONNECTING' ? (

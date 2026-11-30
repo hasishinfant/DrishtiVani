@@ -21,7 +21,7 @@ export function OcrOverlay({ ocrResult }: OcrOverlayProps) {
     <div
       data-testid="ocr-camera-overlay"
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[5] overflow-hidden"
+      className="pointer-events-none absolute inset-0 z-[5] overflow-hidden"
     >
       <svg
         viewBox={`0 0 ${vw} ${vh}`}

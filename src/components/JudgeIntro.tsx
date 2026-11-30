@@ -50,7 +50,7 @@ export function JudgeIntro({ open, language, onSelectLanguage, onRunScenario, on
       role="dialog"
       aria-modal="true"
       aria-labelledby="judge-intro-title"
-      className="fixed inset-0 z-50 overflow-y-auto bg-[#070B12] text-white"
+      className="fixed inset-0 z-50 overflow-y-auto bg-[#FBF7EF] text-white"
     >
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 px-4 py-6">
         <div className="flex items-start justify-between gap-3">
@@ -156,7 +156,7 @@ export function JudgeIntro({ open, language, onSelectLanguage, onRunScenario, on
                 onClick={() => onSelectLanguage(code)}
                 className={`min-h-[52px] rounded-2xl border-2 px-1 text-lg font-extrabold ${
                   language === code
-                    ? 'border-amber-300 bg-amber-300 text-black'
+                    ? 'border-sky-400 bg-sky-400 text-black'
                     : 'border-slate-600 bg-slate-900 text-white hover:border-slate-400'
                 }`}
               >

@@ -1,33 +1,93 @@
 @import "tailwindcss";
 
+/*
+ * "Large-print paper" theme for older adults with low vision.
+ * The UI is written with Tailwind's slate/emerald/amber/rose/sky/yellow shades; this theme remaps
+ * those shades so dark-surface classes render as warm cream paper with near-black ink, and status
+ * colours become deep, high-contrast tones on soft tints (colour is always paired with an icon + word).
+ */
+@theme {
+  --font-sans: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', 'Noto Sans Kannada',
+    'Noto Sans Tamil', 'Noto Sans Devanagari', 'Noto Sans', system-ui, -apple-system, 'Segoe UI',
+    sans-serif;
+
+  /* Ink and paper (white/black swap: "text-white" = ink on paper, "text-black" = white on a deep button) */
+  --color-white: #1c1917;
+  --color-black: #ffffff;
+
+  /* Neutrals: warm paper surfaces and warm-grey borders, dark warm text */
+  --color-slate-950: #fffdf8;
+  --color-slate-900: #ffffff;
+  --color-slate-800: #f1eadd;
+  --color-slate-700: #cfc4b2;
+  --color-slate-600: #a89c88;
+  --color-slate-500: #8a7f6e;
+  --color-slate-400: #57534e;
+  --color-slate-300: #44403c;
+  --color-slate-200: #3a3633;
+  --color-slate-100: #292524;
+
+  /* Green = correct */
+  --color-emerald-950: #e7f4ea;
+  --color-emerald-900: #d5ecdb;
+  --color-emerald-500: #1f7a45;
+  --color-emerald-400: #157f3d;
+  --color-emerald-300: #0e6b32;
+  --color-emerald-200: #0b5d2a;
+
+  /* Amber = check first */
+  --color-amber-950: #fff3d6;
+  --color-amber-900: #fde8b5;
+  --color-amber-400: #b45309;
+  --color-amber-300: #9a4a07;
+  --color-amber-200: #7c3a06;
+  --color-amber-100: #6b3205;
+
+  /* Red = stop */
+  --color-rose-950: #fdecea;
+  --color-rose-900: #f9d7d3;
+  --color-rose-500: #b42318;
+  --color-rose-400: #c62828;
+  --color-rose-300: #a61b1b;
+  --color-rose-200: #8e1b1b;
+  --color-rose-100: #7a1616;
+
+  /* Navy = primary action and information */
+  --color-sky-950: #e8effc;
+  --color-sky-700: #3b5ba9;
+  --color-sky-400: #1e3a8a;
+  --color-sky-300: #1e3a8a;
+  --color-sky-200: #1e3a8a;
+  --color-sky-100: #172e6e;
+
+  /* Coaching hints */
+  --color-yellow-950: #fff8d1;
+  --color-yellow-400: #a16207;
+  --color-yellow-300: #854d0e;
+  --color-yellow-200: #713f12;
+}
+
 @layer base {
   html {
-    font-size: 16px;
-    background-color: #070b12;
-    color: #f8fafc;
+    /* Everything sized in rem grows ~12% for older eyes */
+    font-size: 18px;
+    background-color: #fbf7ef;
+    color: #1c1917;
   }
 
   body {
     margin: 0;
     min-height: 100dvh;
-    font-family:
-      'Noto Sans',
-      'Noto Sans Kannada',
-      'Noto Sans Tamil',
-      'Noto Sans Devanagari',
-      system-ui,
-      -apple-system,
-      BlinkMacSystemFont,
-      'Segoe UI',
-      sans-serif;
-    background-color: #070b12;
-    color: #f8fafc;
+    font-family: var(--font-sans);
+    background-color: #fbf7ef;
+    color: #1c1917;
+    line-height: 1.5;
   }
 
   button:focus-visible,
   select:focus-visible,
   input:focus-visible {
-    outline: 3px solid #facc15;
+    outline: 4px solid #1e3a8a;
     outline-offset: 3px;
   }
 }

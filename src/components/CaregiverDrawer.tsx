@@ -118,7 +118,7 @@ export function CaregiverDrawer({
       data-testid="caregiver-drawer-body"
       className="fixed inset-0 z-50 flex justify-end bg-black/80 backdrop-blur-sm"
     >
-      <div className="relative flex h-full w-full max-w-xl flex-col border-l-2 border-slate-700 bg-[#0B1220] text-white shadow-2xl">
+      <div className="relative flex h-full w-full max-w-xl flex-col border-l-2 border-slate-700 bg-[#FBF7EF] text-white shadow-2xl">
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-slate-700 px-5 py-4">
           <div className="flex items-center gap-3">
@@ -156,7 +156,7 @@ export function CaregiverDrawer({
                     onClick={() => onSelectLanguage(code)}
                     className={`min-h-[52px] rounded-2xl border-2 px-2 py-2 text-xl font-extrabold transition-colors ${
                       selected
-                        ? 'border-amber-300 bg-amber-300 text-black'
+                        ? 'border-sky-400 bg-sky-400 text-black'
                         : 'border-slate-600 bg-slate-900 text-white hover:border-slate-400'
                     }`}
                   >

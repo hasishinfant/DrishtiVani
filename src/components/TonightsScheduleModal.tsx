@@ -49,7 +49,7 @@ export function TonightsScheduleModal({
       data-testid="tonights-schedule-modal"
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/85 p-4"
     >
-      <div className="w-full max-w-xl rounded-3xl border-4 border-sky-400 bg-[#0B1220] p-6 space-y-5 shadow-2xl max-h-[85vh] overflow-y-auto">
+      <div className="w-full max-w-xl rounded-3xl border-4 border-sky-400 bg-[#FBF7EF] p-6 space-y-5 shadow-2xl max-h-[85vh] overflow-y-auto">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Moon className="h-9 w-9 text-sky-300" aria-hidden="true" />
