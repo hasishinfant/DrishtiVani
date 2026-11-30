@@ -15,4 +15,3 @@ ocr-service/models
 .DS_Store
 *.tsbuildinfo
 *.tmp.mjs
-brag-output/

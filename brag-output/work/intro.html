@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>DrishtiVani Intro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@600;800&family=Noto+Sans+Kannada:wght@600;800&family=Noto+Sans+Tamil:wght@600;800&display=block" rel="stylesheet" />
+<style>
+:root{
+  --paper:#fbf7ef; --card:#ffffff; --ink:#1c1917; --muted:#6b6259; --line:#ece4d6;
+  --navy:#1e3a8a; --navyT:#e8effc; --green:#1f7a45; --greenT:#e7f4ea;
+  --amber:#b45309; --amberT:#fff3d6; --red:#c62828; --redT:#fdecea;
+  --lav:#5b4bc4; --lavT:#efedfc; --peach:#ffe6d8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+em{font-style:normal}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
+body{font-family:'Atkinson Hyperlegible Next','Noto Sans',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
+#bg{position:absolute;inset:0}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.85}
+#grid{position:absolute;inset:0;background-image:radial-gradient(#e6dccb 1.6px,transparent 1.6px);background-size:44px 44px;opacity:.55;
+  -webkit-mask-image:radial-gradient(ellipse at center,rgba(0,0,0,.9),rgba(0,0,0,0) 75%)}
+.scene{position:absolute;inset:0;display:none}
+.cam{position:absolute;inset:0;padding:96px 140px;transform-origin:50% 50%}
+.kicker{display:inline-flex;align-items:center;gap:14px;font-size:26px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--navy);
+  background:var(--card);border:2px solid var(--line);padding:12px 24px 12px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(120,100,70,.08)}
+.kicker i{width:14px;height:14px;border-radius:50%;background:var(--green);display:block}
+.h{font-size:92px;font-weight:800;line-height:1.04;letter-spacing:-.025em;margin-top:26px}
+.h em,.em{font-style:normal}
+.red{color:var(--red)} .green{color:var(--green)} .navy{color:var(--navy)} .amber{color:var(--amber)} .lav{color:var(--lav)}
+.wl{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .02em .08em;margin-bottom:-.08em}
+.wi{display:inline-block}
+.card{background:var(--card);border:2px solid var(--line);border-radius:34px;box-shadow:0 24px 60px rgba(120,100,70,.12)}
+.src{font-size:20px;color:var(--muted);font-weight:600;letter-spacing:.01em}
+.ico{display:inline-flex;align-items:center;justify-content:center;border-radius:50%}
+.ico svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.num{font-variant-numeric:tabular-nums;font-weight:800;letter-spacing:-.04em}
+
+/* strip */
+.strip{position:absolute;border-radius:26px;overflow:hidden;background:linear-gradient(120deg,#f7f8fa 0%,#e3e7ec 30%,#f9fafb 52%,#dde2e8 75%,#f3f5f7 100%);
+  border:2px solid #d9dee5;box-shadow:0 40px 90px rgba(110,120,140,.25)}
+.strip .rowb{display:flex;justify-content:space-around;padding:0 30px}
+.strip .bl{border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff 0%,#eef1f4 40%,#cfd6de 100%);box-shadow:inset 0 -6px 12px rgba(120,130,150,.25),0 6px 14px rgba(120,130,150,.25)}
+.strip .print{font-size:12px;line-height:1.35;color:#2b4a7a;font-weight:600;padding:10px 30px;white-space:nowrap;overflow:hidden}
+.strip .brand{font-weight:800;color:#2b4a7a}
+
+/* phone */
+.phone{position:absolute;width:430px;height:700px;border-radius:64px;background:#ffffff;border:3px solid #e2dacb;box-shadow:0 40px 90px rgba(120,100,70,.18);padding:22px}
+.phone .scr{width:100%;height:100%;border-radius:46px;background:var(--paper);border:2px solid var(--line);position:relative;overflow:hidden;padding:46px 28px}
+.chip{display:inline-flex;align-items:center;gap:12px;border-radius:999px;font-weight:700;white-space:nowrap}
+.mark{width:54px;height:54px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.mark svg{width:30px;height:30px;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.mk-y{background:var(--greenT);color:var(--green);border:2px solid #bfe0c8}
+.mk-n{background:#f4f1ec;color:#a59a8b;border:2px solid #e6dfd3}
+.mk-s{background:var(--amberT);color:var(--amber);border:2px solid #f3d9a0}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg">
+    <div class="blob" id="b1" style="width:900px;height:900px;background:#ffe1cf"></div>
+    <div class="blob" id="b2" style="width:820px;height:820px;background:#d9f0e1"></div>
+    <div class="blob" id="b3" style="width:760px;height:760px;background:#e4e1fb"></div>
+    <div class="blob" id="b4" style="width:700px;height:700px;background:#dbe8fb"></div>
+    <div id="grid"></div>
+  </div>
+
+  <!-- 1 HOOK -->
+  <section class="scene" id="s1" data-start="0" data-end="6"><div class="cam">
+    <div id="hookStrip" class="strip" style="left:190px;top:400px;width:1540px;height:500px;">
+      <div class="print" style="padding-top:18px" data-repeat="2"></div>
+      <div class="rowb" style="margin-top:6px"><div class="bl" style="width:150px;height:150px"></div><div class="bl" style="width:150px;height:150px"></div><div class="bl" style="width:150px;height:150px"></div><div class="bl" style="width:150px;height:150px"></div><div class="bl" style="width:150px;height:150px"></div><div class="bl" style="width:150px;height:150px"></div></div>
+      <div class="print" data-repeat="4"></div>
+      <div class="rowb"><div class="bl" style="width:150px;height:150px"></div><div class="bl" style="width:150px;height:150px"></div><div class="bl" style="width:150px;height:150px"></div><div class="bl" style="width:150px;height:150px"></div><div class="bl" style="width:150px;height:150px"></div><div class="bl" style="width:150px;height:150px"></div></div>
+    </div>
+    <div style="position:absolute;left:0;right:0;top:120px;text-align:center">
+      <div class="h split" data-at="0.25" data-st="0.14" data-out="2.75" style="font-size:150px;position:absolute;left:0;right:0">Can you read this?</div>
+      <div class="h split" data-at="3.0" data-st="0.12" style="font-size:150px;position:absolute;left:0;right:0">Millions of elders <em class="red">can't.</em></div>
+    </div>
+  </div></section>
+
+  <!-- 2 PROBLEM -->
+  <section class="scene" id="s2" data-start="6" data-end="16"><div class="cam">
+    <div class="kicker" data-in="0.1"><i style="background:var(--red)"></i>The problem</div>
+    <div class="h split" data-at="0.35" data-st="0.07">Every day, elders <em class="red">guess</em> which tablet to take.</div>
+    <div style="display:flex;gap:34px;margin-top:70px">
+      <div class="card" data-in="1.6" data-fx="up" style="width:390px;padding:40px 36px;height:400px">
+        <div class="ico" data-icon="eye" style="width:104px;height:104px;background:var(--navyT);color:var(--navy)"></div>
+        <div style="font-size:40px;font-weight:800;margin-top:30px;line-height:1.1">Tiny print on shiny foil</div>
+        <div style="font-size:27px;color:var(--muted);margin-top:16px;line-height:1.3">Too small for ageing eyes to read.</div>
+      </div>
+      <div class="card" data-in="2.0" data-fx="up" style="width:390px;padding:40px 36px;height:400px">
+        <div class="ico" data-icon="swap" style="width:104px;height:104px;background:var(--amberT);color:var(--amber)"></div>
+        <div style="font-size:40px;font-weight:800;margin-top:30px;line-height:1.1">A different brand</div>
+        <div style="font-size:27px;color:var(--muted);margin-top:16px;line-height:1.3">The pharmacy hands over a name that isn't on the prescription.</div>
+      </div>
+      <div class="card" data-in="2.4" data-fx="up" style="width:390px;padding:40px 36px;height:400px">
+        <div class="ico" data-icon="scissors" style="width:104px;height:104px;background:var(--lavT);color:var(--lav)"></div>
+        <div style="font-size:40px;font-weight:800;margin-top:30px;line-height:1.1">Cut strips</div>
+        <div style="font-size:27px;color:var(--muted);margin-top:16px;line-height:1.3">The name or expiry date is cut away.</div>
+      </div>
+      <div class="card" data-in="2.8" data-fx="up" style="width:390px;padding:40px 36px;height:400px;border-color:#f1c4bf">
+        <div class="ico" data-icon="clock" style="width:104px;height:104px;background:var(--redT);color:var(--red)"></div>
+        <div style="font-size:40px;font-weight:800;margin-top:30px;line-height:1.1">Right pill, wrong time</div>
+        <div style="font-size:27px;color:var(--muted);margin-top:16px;line-height:1.3">The morning BP tablet, taken at night.</div>
+      </div>
+    </div>
+    <div data-in="5.0" data-fx="up" style="margin-top:56px;font-size:44px;font-weight:800;display:flex;align-items:center;gap:20px">
+      <span class="ico" data-icon="stop" style="width:66px;height:66px;background:var(--redT);color:var(--red)"></span>
+      One wrong tablet, and family isn't there to notice.
+    </div>
+  </div></section>
+
+  <!-- 3A RESEARCH -->
+  <section class="scene" id="s3" data-start="16" data-end="24"><div class="cam">
+    <div class="kicker" data-in="0.1"><i style="background:var(--navy)"></i>The research · why everyone faces this</div>
+    <div class="h split" data-at="0.35" data-st="0.08">Ageing eyes. <em class="navy">Growing numbers.</em></div>
+    <div style="display:flex;gap:40px;margin-top:60px">
+      <div class="card" data-in="1.1" style="width:800px;height:560px;padding:46px 52px;position:relative">
+        <div class="num navy" style="font-size:180px;line-height:1"><span class="count" data-from="149" data-to="347" data-a="1.6" data-b="3.6" data-suf="M"></span></div>
+        <div style="font-size:34px;font-weight:700;margin-top:12px;line-height:1.25">Indians aged 60+ by 2050,<br/>up from 149 M in 2022</div>
+        <div style="margin-top:34px;display:flex;flex-direction:column;gap:16px">
+          <div style="display:flex;align-items:center;gap:20px"><span style="width:76px;font-size:24px;font-weight:800;color:var(--muted)">2022</span><div style="flex:1;height:40px;background:#f4efe6;border-radius:20px;overflow:hidden"><div class="bar" data-w="42.9" data-a="1.5" style="height:100%;border-radius:20px;background:#b9c9ef"></div></div></div>
+          <div style="display:flex;align-items:center;gap:20px"><span style="width:76px;font-size:24px;font-weight:800;color:var(--muted)">2050</span><div style="flex:1;height:40px;background:#f4efe6;border-radius:20px;overflow:hidden"><div class="bar" data-w="100" data-a="1.8" style="height:100%;border-radius:20px;background:linear-gradient(90deg,#8aa6e6,#1e3a8a)"></div></div></div>
+        </div>
+        <div class="src" style="position:absolute;bottom:38px">Source: UNFPA India Ageing Report 2023</div>
+      </div>
+      <div class="card" data-in="1.5" style="width:800px;height:560px;padding:46px 52px;position:relative;overflow:hidden">
+        <div class="num" style="font-size:180px;line-height:1;color:var(--lav)"><span class="count" data-from="0" data-to="826" data-a="2.0" data-b="4.0" data-suf="M"></span></div>
+        <div style="font-size:34px;font-weight:700;margin-top:12px;line-height:1.25">people worldwide with near-vision<br/>loss (presbyopia) left uncorrected</div>
+        <div id="eyechart" style="position:absolute;right:70px;top:70px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;color:#3b3530;letter-spacing:.3em">
+          <div style="font-size:54px">E</div><div style="font-size:38px">F P</div><div style="font-size:26px">T O Z</div><div style="font-size:18px">L P E D</div>
+        </div>
+        <div class="src" style="position:absolute;bottom:38px">Source: WHO World Report on Vision</div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- 3B RESEARCH -->
+  <section class="scene" id="s4" data-start="24" data-end="32"><div class="cam">
+    <div class="kicker" data-in="0.1"><i style="background:var(--amber)"></i>The research · why everyone faces this</div>
+    <div class="h split" data-at="0.35" data-st="0.08">More medicines. <em class="red">More mistakes.</em></div>
+    <div style="display:flex;gap:40px;margin-top:60px">
+      <div class="card" data-in="1.1" style="width:800px;height:560px;padding:46px 52px;position:relative">
+        <div class="num amber" style="font-size:180px;line-height:1">1 in 3</div>
+        <div style="font-size:34px;font-weight:700;margin-top:12px;line-height:1.25">urban Indian elders take <b>5 or more</b><br/>medicines every day</div>
+        <div id="dots" style="margin-top:32px;display:grid;grid-template-columns:repeat(25,22px);gap:5px"></div>
+        <div class="src" style="position:absolute;bottom:38px">Source: polypharmacy study of adults 60+, six Indian cities (2025)</div>
+      </div>
+      <div class="card" data-in="1.5" style="width:800px;height:560px;padding:46px 52px;position:relative">
+        <div class="num red" style="font-size:180px;line-height:1"><span class="count" data-from="0" data-to="42" data-a="2.0" data-b="3.8" data-pre="$" data-suf="B"></span></div>
+        <div style="font-size:34px;font-weight:700;margin-top:12px;line-height:1.25">lost every year to medication<br/>errors worldwide</div>
+        <div data-in="4.0" style="margin-top:34px;background:var(--redT);border-radius:24px;padding:24px 28px;font-size:29px;font-weight:700;line-height:1.3;color:#7a1616">Half of all preventable harm in medical care is linked to medicines.</div>
+        <div class="src" style="position:absolute;bottom:38px">Source: WHO, Medication Without Harm</div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- 4 REVEAL -->
+  <section class="scene" id="s5" data-start="32" data-end="38"><div class="cam" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-top:40px">
+    <div data-in="0.1" data-fx="pop" data-dur="0.9"><div class="logo" style="width:190px;height:190px"></div></div>
+    <div class="split" data-at="0.45" data-st="0.1" style="font-size:190px;font-weight:800;letter-spacing:-.04em;line-height:1;margin-top:20px">Drishti<em class="navy">Vani</em></div>
+    <div class="split" data-at="1.2" data-st="0.14" style="font-size:52px;font-weight:700;margin-top:24px;color:var(--muted)">See. Understand. Remember.</div>
+    <div style="display:flex;gap:22px;margin-top:40px">
+      <div class="chip" data-in="2.0" data-fx="pop" style="font-family:'Noto Sans Kannada';font-size:36px;padding:14px 30px;background:var(--card);border:2px solid var(--line)">ದೃಷ್ಟಿವಾಣಿ</div>
+      <div class="chip" data-in="2.15" data-fx="pop" style="font-family:'Noto Sans Tamil';font-size:34px;padding:14px 30px;background:var(--card);border:2px solid var(--line)">திருஷ்டிவாணி</div>
+      <div class="chip" data-in="2.3" data-fx="pop" style="font-family:'Noto Sans Devanagari';font-size:36px;padding:14px 30px;background:var(--card);border:2px solid var(--line)">दृष्टिवाणी</div>
+    </div>
+    <div data-in="2.9" style="margin-top:40px;font-size:34px;font-weight:700;color:var(--ink);background:var(--navyT);border-radius:999px;padding:18px 36px;display:inline-flex;gap:16px;align-items:center">
+      <span class="ico" data-icon="mic" style="width:52px;height:52px;background:#fff;color:var(--navy)"></span>
+      Point the phone at a strip and ask: <b class="navy" id="qcycle" style="min-width:560px;text-align:left;display:inline-block"></b>
+    </div>
+  </div></section>
+
+  <!-- 5 HOW -->
+  <section class="scene" id="s6" data-start="38" data-end="48"><div class="cam">
+    <div class="kicker" data-in="0.1"><i style="background:var(--green)"></i>How it works</div>
+    <div class="h split" data-at="0.35" data-st="0.09">Point. Ask. <em class="green">Hear the answer.</em></div>
+    <div style="position:relative;margin-top:70px;height:330px">
+      <div style="position:absolute;left:150px;right:150px;top:72px;height:6px;background:#ebe3d4;border-radius:3px"><div id="flowline" style="height:100%;width:0;background:linear-gradient(90deg,#1e3a8a,#1f7a45);border-radius:3px"></div></div>
+      <div style="display:flex;justify-content:space-between;position:relative">
+        <div class="step" data-in="1.2" data-fx="pop" style="width:300px;text-align:center"><div class="ico" data-icon="camera" style="width:150px;height:150px;background:#fff;border:3px solid var(--line);color:var(--navy)"></div><div style="font-size:34px;font-weight:800;margin-top:22px">Point</div><div style="font-size:24px;color:var(--muted);margin-top:8px;line-height:1.3">Hold the strip to the camera</div></div>
+        <div class="step" data-in="1.7" data-fx="pop" style="width:300px;text-align:center"><div class="ico" data-icon="mic" style="width:150px;height:150px;background:#fff;border:3px solid var(--line);color:var(--lav)"></div><div style="font-size:34px;font-weight:800;margin-top:22px">Ask</div><div style="font-size:24px;color:var(--muted);margin-top:8px;line-height:1.3">In Kannada, Tamil, Hindi or English</div></div>
+        <div class="step" data-in="2.2" data-fx="pop" style="width:300px;text-align:center"><div class="ico" data-icon="scan" style="width:150px;height:150px;background:#fff;border:3px solid var(--line);color:var(--amber)"></div><div style="font-size:34px;font-weight:800;margin-top:22px">Read live</div><div style="font-size:24px;color:var(--muted);margin-top:8px;line-height:1.3">PaddleOCR and Gemini must agree</div></div>
+        <div class="step" data-in="2.7" data-fx="pop" style="width:300px;text-align:center"><div class="ico" data-icon="shield" style="width:150px;height:150px;background:#fff;border:3px solid var(--line);color:var(--green)"></div><div style="font-size:34px;font-weight:800;margin-top:22px">Rules decide</div><div style="font-size:24px;color:var(--muted);margin-top:8px;line-height:1.3">Fixed, tested checks. Never the AI</div></div>
+        <div class="step" data-in="3.2" data-fx="pop" style="width:300px;text-align:center"><div class="ico" data-icon="speaker" style="width:150px;height:150px;background:#fff;border:3px solid var(--line);color:var(--navy)"></div><div style="font-size:34px;font-weight:800;margin-top:22px">Answer aloud</div><div style="font-size:24px;color:var(--muted);margin-top:8px;line-height:1.3">In a natural Indian voice</div></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:22px;margin-top:64px;justify-content:center;flex-wrap:wrap">
+      <div class="chip" data-in="4.2" data-fx="pop" style="font-size:30px;padding:18px 30px;background:var(--greenT);color:var(--green);border:2px solid #bfe0c8"><span class="ico" data-icon="check" style="width:40px;height:40px;background:#fff"></span>Matches your prescription</div>
+      <div class="chip" data-in="4.5" data-fx="pop" style="font-size:30px;padding:18px 30px;background:var(--amberT);color:var(--amber);border:2px solid #f3d9a0"><span class="ico" data-icon="swap" style="width:40px;height:40px;background:#fff"></span>Same medicine, other brand: ask pharmacist</div>
+      <div class="chip" data-in="4.8" data-fx="pop" style="font-size:30px;padding:18px 30px;background:var(--redT);color:var(--red);border:2px solid #f1c4bf"><span class="ico" data-icon="stop" style="width:40px;height:40px;background:#fff"></span>Wrong strength or expired: do not take</div>
+      <div class="chip" data-in="5.1" data-fx="pop" style="font-size:30px;padding:18px 30px;background:#f4f1ec;color:#57534e;border:2px solid #e2dacb"><span class="ico" data-icon="eye" style="width:40px;height:40px;background:#fff"></span>Can't read it clearly: unable to verify</div>
+    </div>
+  </div></section>
+
+  <!-- 6 NOVELTY -->
+  <section class="scene" id="s7" data-start="48" data-end="60"><div class="cam">
+    <div class="kicker" data-in="0.1"><i style="background:var(--red)"></i>The novelty · only in DrishtiVani</div>
+    <div class="h split" data-at="0.35" data-st="0.1">Right medicine, <em class="red">right time.</em></div>
+    <div class="phone" data-in="1.0" data-fx="left" style="left:150px;top:310px;height:650px">
+      <div class="scr">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div class="num" style="font-size:72px;line-height:1">8:00<span style="font-size:36px;margin-left:8px;letter-spacing:0">PM</span></div>
+        </div>
+        <div class="chip" style="margin-top:14px;font-size:22px;padding:8px 18px;background:var(--navyT);color:var(--navy)"><span class="ico" data-icon="clock" style="width:28px;height:28px"></span>Night dose</div>
+        <div class="strip" style="position:relative;margin-top:30px;width:100%;height:190px;background:linear-gradient(120deg,#fff4f4,#f6dede 40%,#fff6f6 60%,#efd3d3);border-color:#ecc9c9;box-shadow:0 16px 36px rgba(170,90,90,.2)">
+          <div style="padding:14px 22px 6px;font-size:26px;font-weight:800;color:#9b2c2c;letter-spacing:.04em">AMLOPRESS 5</div>
+          <div style="padding:0 22px;font-size:13px;font-weight:600;color:#9b4a4a">Amlodipine Tablets IP 5 mg · EXP 11/2027</div>
+          <div class="rowb" style="margin-top:14px;padding:0 14px"><div class="bl" style="width:66px;height:66px"></div><div class="bl" style="width:66px;height:66px"></div><div class="bl" style="width:66px;height:66px"></div><div class="bl" style="width:66px;height:66px"></div></div>
+        </div>
+        <div data-in="2.0" data-fx="pop" style="margin-top:34px;background:var(--navy);color:#fff;border-radius:30px 30px 8px 30px;padding:22px 26px;font-size:30px;font-weight:800;line-height:1.2;display:flex;gap:14px;align-items:center">
+          <span class="ico" data-icon="mic" style="width:48px;height:48px;background:rgba(255,255,255,.18);flex:none"></span>“Is this my night tablet?”
+        </div>
+      </div>
+    </div>
+    <div style="position:absolute;left:680px;right:140px;top:310px;display:flex;flex-direction:column;gap:30px">
+      <div class="card" data-in="2.9" data-fx="right" style="padding:30px 38px;position:relative">
+        <div style="font-size:26px;font-weight:700;color:var(--muted)">Other apps only ask: “Is it on my list?”</div>
+        <div style="display:flex;align-items:center;gap:18px;margin-top:16px;position:relative">
+          <span class="mark mk-y" data-icon2="check"></span>
+          <span style="font-size:38px;font-weight:800;position:relative">Yes, Amlopress 5 is on your list.<span id="strike" style="position:absolute;left:-6px;top:52%;height:6px;width:0;background:var(--red);border-radius:3px"></span></span>
+        </div>
+        <div class="chip" data-in="4.6" data-fx="pop" style="position:absolute;right:30px;top:-24px;font-size:26px;padding:10px 22px;background:var(--red);color:#fff">Wrong pill for 8 PM</div>
+      </div>
+      <div class="card" data-in="5.4" data-fx="right" style="padding:34px 38px;background:var(--redT);border-color:#e8a19a">
+        <div style="font-size:26px;font-weight:800;color:var(--red);display:flex;align-items:center;gap:12px"><span class="ico" data-icon="stop" style="width:44px;height:44px;background:#fff"></span>DrishtiVani checks the dose that is due</div>
+        <div style="font-size:44px;font-weight:800;line-height:1.18;margin-top:16px">“Stop. Amlopress 5 is your <span class="red">morning</span> medicine, not your night medicine.”</div>
+        <div style="font-size:36px;font-weight:700;line-height:1.2;margin-top:14px">“Your night medicine is <span class="green">Glycomet-SR 500</span>.”</div>
+      </div>
+      <div data-in="7.4" style="font-size:28px;font-weight:700;color:var(--muted);line-height:1.35;padding-left:6px">The hospital “right drug, right time” check, brought home by voice.</div>
+    </div>
+  </div></section>
+
+  <!-- 7 COMPARE -->
+  <section class="scene" id="s8" data-start="60" data-end="70"><div class="cam">
+    <div class="kicker" data-in="0.1"><i style="background:var(--lav)"></i>Vs. existing solutions</div>
+    <div class="h split" data-at="0.35" data-st="0.08" style="font-size:80px">Others remind or read. <em class="green">We verify.</em></div>
+    <div id="table" style="position:relative;margin-top:44px;width:1640px">
+      <div data-in="0.9" data-fx="fade" style="position:absolute;left:1307px;top:-10px;width:333px;bottom:-10px;background:#fff;border:3px solid var(--navy);border-radius:30px;box-shadow:0 24px 60px rgba(30,58,138,.15)"></div>
+      <div data-in="0.8" style="display:grid;grid-template-columns:641px 333px 333px 333px;height:80px;align-items:center;position:relative;font-size:27px;font-weight:800;color:var(--muted);text-align:center">
+        <div></div><div>Pill-reminder apps</div><div>Scan &amp; read-aloud apps</div><div class="navy" style="font-size:32px">DrishtiVani</div>
+      </div>
+      <div id="rows" style="position:relative"></div>
+    </div>
+  </div></section>
+
+  <!-- 8 TECH -->
+  <section class="scene" id="s9" data-start="70" data-end="80"><div class="cam">
+    <div class="kicker" data-in="0.1"><i style="background:var(--navy)"></i>Tech stack · what we built with</div>
+    <div class="h split" data-at="0.35" data-st="0.08">Real phones. <em class="navy">Real Indian voices.</em></div>
+    <svg id="wires" width="1920" height="1080" style="position:absolute;left:0;top:0;overflow:visible" fill="none"></svg>
+    <div class="card" data-in="0.9" data-fx="left" style="position:absolute;left:140px;top:350px;width:480px;height:600px;padding:34px">
+      <div style="display:flex;align-items:center;gap:16px"><span class="ico" data-icon="phone" style="width:64px;height:64px;background:var(--navyT);color:var(--navy)"></span><span style="font-size:34px;font-weight:800">On the phone</span></div>
+      <div id="appchips" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:26px"></div>
+      <div data-in="2.4" style="position:absolute;left:34px;right:34px;bottom:30px;font-size:23px;font-weight:700;color:var(--green);display:flex;gap:10px;align-items:center"><span class="ico" data-icon="lock" style="width:40px;height:40px;background:var(--greenT)"></span>Camera frames &amp; audio never stored</div>
+    </div>
+    <div class="card" data-in="1.7" data-fx="pop" style="position:absolute;left:720px;top:420px;width:460px;height:210px;padding:30px;border-color:#f3d9a0">
+      <div style="display:flex;align-items:center;gap:16px"><span class="ico" data-icon="cloud" style="width:64px;height:64px;background:var(--amberT);color:var(--amber)"></span><span style="font-size:32px;font-weight:800;line-height:1.1">Cloudflare Worker<br/>+ Hono</span></div>
+      <div style="font-size:23px;color:var(--muted);margin-top:16px;font-weight:600">One gateway. API keys never reach the phone.</div>
+    </div>
+    <div class="card" data-in="4.1" data-fx="pop" style="position:absolute;left:720px;top:730px;width:460px;height:220px;padding:30px;background:var(--greenT);border-color:#bfe0c8">
+      <div style="display:flex;align-items:center;gap:16px"><span class="ico" data-icon="shield" style="width:64px;height:64px;background:#fff;color:var(--green)"></span><span style="font-size:32px;font-weight:800;line-height:1.1">Deterministic<br/>verify engine</span></div>
+      <div style="font-size:23px;color:#0e6b32;margin-top:16px;font-weight:700">Unit-tested TypeScript rules give the verdict.</div>
+    </div>
+    <div id="svc" style="position:absolute;left:1280px;top:350px;width:500px;display:flex;flex-direction:column;gap:20px"></div>
+  </div></section>
+
+  <!-- 9 BENEFITS -->
+  <section class="scene" id="s10" data-start="80" data-end="88"><div class="cam">
+    <div class="kicker" data-in="0.1"><i style="background:var(--green)"></i>The benefit · why it matters</div>
+    <div class="h split" data-at="0.35" data-st="0.08">Independence, <em class="green">in their own language.</em></div>
+    <div id="tiles" style="display:grid;grid-template-columns:repeat(3,520px);gap:30px;margin-top:64px"></div>
+  </div></section>
+
+  <!-- 10 OUTRO -->
+  <section class="scene" id="s11" data-start="88" data-end="94"><div class="cam" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+    <div style="position:absolute;left:140px;right:140px;top:250px;display:flex;flex-direction:column;align-items:center">
+      <div data-in="0.1" data-fx="pop" data-out="3.3"><div class="logo" style="width:120px;height:120px"></div></div>
+      <div class="split" data-at="0.4" data-st="0.08" data-out="3.3" style="font-size:96px;font-weight:800;line-height:1.08;letter-spacing:-.03em;margin-top:34px;max-width:1500px">Staying independent shouldn't depend on reading <em class="red">tiny print.</em></div>
+    </div>
+    <div style="position:absolute;left:0;right:0;top:330px;display:flex;flex-direction:column;align-items:center">
+      <div class="kicker" data-in="3.6" data-out="99"><i></i>Live demo</div>
+      <div class="split" data-at="3.8" data-st="0.1" data-out="99" style="font-size:130px;font-weight:800;letter-spacing:-.035em;margin-top:30px">Let's see it <em class="navy">live.</em></div>
+      <div data-in="4.3" data-fx="pop" data-out="99" style="margin-top:44px"><div id="play" class="ico" data-icon="play" style="width:150px;height:150px;background:var(--navy);color:#fff"></div></div>
+    </div>
+    <div id="cover" style="position:absolute;left:960px;top:0;width:10px;height:10px;border-radius:50%;background:#fbf7ef;transform:translate(-50%,-50%) scale(0);opacity:0"></div>
+  </div></section>
+
+  <div id="wipe" style="position:absolute;top:-200px;height:1480px;width:2600px;transform:skewX(-14deg);display:none"></div>
+  <div id="bug" style="position:absolute;right:52px;bottom:36px;display:flex;align-items:center;gap:14px;font-size:24px;font-weight:800;color:var(--muted)"><div class="logo" style="width:46px;height:46px"></div>DrishtiVani</div>
+</div>
+
+<script>
+const ICONS={
+ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ swap:'<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
+ scissors:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88"/><path d="M14.47 14.48 20 20"/><path d="M8.12 8.12 12 12"/>',
+ clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+ camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/>',
+ mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v4"/>',
+ scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/><path d="M7 8h6"/><path d="M7 16h8"/>',
+ shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+ speaker:'<path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+ phone:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',
+ cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/>',
+ lang:'<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+ bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+ lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+ spark:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+ server:'<rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><path d="M6 7h.01M6 17h.01"/>',
+ wave:'<path d="M2 12h2M6 8v8M10 5v14M14 8v8M18 10v4M22 12h0"/>',
+ stop:'<path d="M7.86 2h8.28L22 7.86v8.28L16.14 22H7.86L2 16.14V7.86z"/><path d="M12 8v4M12 16h.01"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>', some:'<path d="M5 12h14"/>',
+ play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',
+ hand:'<path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>'
+};
+const LOGO='<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M8 60 Q60 4 112 60 Q60 116 8 60Z" fill="#fff" stroke="#1e3a8a" stroke-width="7" stroke-linejoin="round"/><circle cx="60" cy="60" r="27" fill="#e7f4ea" stroke="#1f7a45" stroke-width="5"/><g stroke="#1e3a8a" stroke-width="5.5" stroke-linecap="round"><path d="M45 56v8"/><path d="M53 49v22"/><path d="M61 44v32"/><path d="M69 50v20"/><path d="M77 56v8"/></g></svg>';
+
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+function icon(n,size){return `<svg viewBox="0 0 24 24" width="${size}" height="${size}">${ICONS[n]}</svg>`}
+
+// --- build dynamic content ---
+const PRINT='Glycomet-SR 500 · Metformin Hydrochloride Prolonged-Release Tablets IP 500 mg · Each film-coated tablet contains Metformin Hydrochloride IP 500 mg · Dosage: as directed by the physician · Store below 25°C, protect from light and moisture · Batch GS2407 · EXP 08/2027 · ';
+$$('.print').forEach(p=>{const n=+p.dataset.repeat||2;p.innerHTML=Array.from({length:n},()=>`<div>${PRINT.repeat(3)}</div>`).join('')});
+
+const dots=$('#dots'); for(let i=0;i<100;i++){const d=document.createElement('div');d.className='dot';d.style.cssText='width:22px;height:22px;border-radius:50%;background:#efe8db';dots.appendChild(d)}
+
+const ROWS=[
+ ['Reads the strip in your hand, aloud','n','y','y'],
+ ['Checks ingredient & strength, not just brand','n','n','y'],
+ ['Catches the right pill at the wrong time','n','n','y'],
+ ['Talks in Kannada, Tamil, Hindi & English','s','s','y'],
+ ['Says “unable to verify” instead of guessing','n','n','y'],
+ ['Alerts family on WhatsApp, in their language','s','n','y'],
+];
+$('#rows').innerHTML=ROWS.map((r,i)=>`<div data-in="${1.3+i*0.42}" data-fx="left" style="display:grid;grid-template-columns:641px 333px 333px 333px;height:86px;align-items:center;border-top:2px solid #ece4d6;font-size:29px;font-weight:700;white-space:nowrap">
+ <div style="padding-left:8px">${r[0]}</div>${r.slice(1).map((m,j)=>`<div style="text-align:center"><span class="mark mk-${m}" data-in="${1.5+i*0.42+j*0.12}" data-fx="pop" data-icon2="${m==='y'?'check':m==='n'?'x':'some'}"></span></div>`).join('')}</div>`).join('');
+
+const APP=['React 19','TypeScript','Vite','Tailwind CSS v4','Capacitor · Android','Dexie · IndexedDB'];
+$('#appchips').innerHTML=APP.map((c,i)=>`<span class="chip" data-in="${1.2+i*0.1}" data-fx="pop" style="font-size:25px;padding:12px 20px;background:#f7f2e9;border:2px solid var(--line)">${c}</span>`).join('');
+const SVC=[
+ ['wave','Sarvam Saaras v4','Real-time speech-to-text','var(--lavT)','var(--lav)'],
+ ['speaker','Sarvam Bulbul v4','Natural Indian voices','var(--navyT)','var(--navy)'],
+ ['scan','PaddleOCR v5 · FastAPI','Live on-camera text reading','var(--amberT)','var(--amber)'],
+ ['spark','Google Gemini Flash','Structured JSON, Zod-checked','var(--greenT)','var(--green)'],
+];
+$('#svc').innerHTML=SVC.map((s,i)=>`<div class="card" data-in="${2.5+i*0.3}" data-fx="right" style="height:128px;padding:22px 26px;display:flex;gap:20px;align-items:center;border-radius:28px">
+ <span class="ico" style="width:72px;height:72px;flex:none;background:${s[3]};color:${s[4]}">${icon(s[0],38)}</span>
+ <div><div style="font-size:29px;font-weight:800;line-height:1.1">${s[1]}</div><div style="font-size:22px;color:var(--muted);font-weight:600;margin-top:6px">${s[2]}</div></div></div>`).join('');
+
+const TILES=[
+ ['mic','Just ask','No typing, no reading, no buttons','var(--navyT)','var(--navy)'],
+ ['lang','4 Indian languages','Kannada · Tamil · Hindi · English','var(--lavT)','var(--lav)'],
+ ['shield','Never guesses','Unclear? It says “unable to verify”','var(--greenT)','var(--green)'],
+ ['users','Family alert','One tap tells family on WhatsApp','var(--peach)','#b4501f'],
+ ['bell','Reminders on yes','Set only after the elder confirms','var(--amberT)','var(--amber)'],
+ ['lock','Private by design','Camera frames and audio never stored','var(--navyT)','var(--navy)'],
+];
+$('#tiles').innerHTML=TILES.map((s,i)=>`<div class="card" data-in="${0.9+i*0.2}" data-fx="up" style="height:260px;padding:32px 36px;white-space:nowrap">
+ <span class="ico" style="width:80px;height:80px;background:${s[3]};color:${s[4]}">${icon(s[0],42)}</span>
+ <div style="font-size:38px;font-weight:800;margin-top:20px">${s[1]}</div><div style="font-size:26px;color:var(--muted);margin-top:8px;line-height:1.3">${s[2]}</div></div>`).join('');
+
+$$('[data-icon]').forEach(e=>{const w=parseFloat(e.style.width)||60;e.innerHTML=icon(e.dataset.icon,Math.round(w*0.5))});
+$$('[data-icon2]').forEach(e=>{e.innerHTML=`<svg viewBox="0 0 24 24">${ICONS[e.dataset.icon2]}</svg>`;e.querySelector('svg').setAttribute('stroke','currentColor')});
+$$('.logo').forEach(e=>e.innerHTML=LOGO);
+
+// split words
+$$('.split').forEach(el=>{
+  const at=+el.dataset.at, st=+el.dataset.st||0.1; let k=0; const out=el.dataset.out;
+  const walk=n=>{[...n.childNodes].forEach(c=>{
+    if(c.nodeType===3){const parts=c.textContent.split(/(\s+)/);const frag=document.createDocumentFragment();
+      parts.forEach(p=>{if(!p)return; if(/^\s+$/.test(p)){frag.appendChild(document.createTextNode(' '));return}
+        const wl=document.createElement('span');wl.className='wl';const wi=document.createElement('span');wi.className='wi';wi.textContent=p;
+        wi.dataset.in=(at+k*st).toFixed(3);wi.dataset.fx='mask';wi.dataset.dur='0.75';if(out)wi.dataset.out=out;k++;wl.appendChild(wi);frag.appendChild(wl)});
+      c.replaceWith(frag)} else walk(c)})};
+  walk(el);
+});
+
+// tech wires
+const wires=$('#wires');
+const W=[ ['M620 650 C 670 650, 670 525, 720 525', 2.0], ['M950 630 L 950 730', 4.0] ];
+SVC.forEach((s,i)=>{const y=350+64+i*148; W.push([`M1180 525 C 1230 525, 1230 ${y}, 1280 ${y}`, 2.6+i*0.3])});
+wires.innerHTML=W.map((w,i)=>`<path id="w${i}" d="${w[0]}" stroke="#c9bda8" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 12"/><circle id="p${i}" r="8" fill="#1e3a8a"/>`).join('');
+const WL=W.map((w,i)=>$('#w'+i).getTotalLength());
+
+// --- animation ---
+const clamp=x=>Math.max(0,Math.min(1,x));
+const eo=x=>1-Math.pow(1-x,4), ei=x=>x*x*x, eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const back=x=>{const c=1.7,c3=c+1;return 1+c3*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const scenes=$$('.scene').map(s=>({el:s,cam:$('.cam',s),a:+s.dataset.start,b:+s.dataset.end,items:$$('[data-in]',s)}));
+
+function applyItem(el,lt,sd){
+  const tin=+el.dataset.in, dur=+(el.dataset.dur||0.8), fx=el.dataset.fx||'up';
+  const tout=el.dataset.out!==undefined?+el.dataset.out:sd-0.42;
+  const a=clamp((lt-tin)/dur), b=clamp((lt-tout)/0.36), E=eo(a), B=ei(b);
+  let o=1,x=0,y=0,s=1,bl=0,yu='px';
+  switch(fx){
+    case 'up': y=(1-E)*70; o=clamp(a*2.2); bl=(1-E)*10; break;
+    case 'mask': y=(1-E)*110; yu='%'; break;
+    case 'pop': s=a<=0?0.5:0.5+0.5*back(a); o=clamp(a*3); break;
+    case 'left': x=-(1-E)*160; o=clamp(a*2.2); bl=(1-E)*8; break;
+    case 'right': x=(1-E)*160; o=clamp(a*2.2); bl=(1-E)*8; break;
+    case 'fade': o=E; break;
+  }
+  o*=1-B; bl+=B*8;
+  const ty = yu==='%'?`calc(${y}% - ${B*40}px)`:`${y-B*40}px`;
+  el.style.opacity=o;
+  el.style.transform=`translate(${x}px,${ty}) scale(${s})`;
+  el.style.filter=bl>0.05?`blur(${bl.toFixed(2)}px)`:'none';
+}
+
+const Q=['“Is this my night tablet?”','“ಇದು ನನ್ನ ರಾತ್ರಿ ಮಾತ್ರೆಯೇ?”','“இது என் இரவு மாத்திரையா?”','“क्या यह मेरी रात की दवा है?”'];
+const QF=['inherit',"'Noto Sans Kannada'","'Noto Sans Tamil'","'Noto Sans Devanagari'"];
+
+const HOOKS={
+  s1(lt){const st=$('#hookStrip');const p=lt/6;st.style.transform=`rotate(${-5+2*p}deg) scale(${1.0+0.12*eio(clamp(p))}) translateY(${(1-eo(clamp(lt/1.2)))*120}px)`;
+    st.style.filter=`blur(${(1.2+3.2*clamp((lt-2.6)/1.5)).toFixed(2)}px)`;st.style.opacity=clamp(lt/0.5)*(1-ei(clamp((lt-5.6)/0.36)))*(0.9-0.25*clamp((lt-3)/1));},
+  s3(lt){$$('.count',$('#s3')).forEach(c=>{const v=+c.dataset.from+(c.dataset.to-c.dataset.from)*eio(clamp((lt-c.dataset.a)/(c.dataset.b-c.dataset.a)));c.textContent=(c.dataset.pre||'')+Math.round(v)+(c.dataset.suf||'')});
+    $$('.bar',$('#s3')).forEach(b=>b.style.width=(+b.dataset.w*eo(clamp((lt-b.dataset.a)/1.4)))+'%');
+    $$('#eyechart>div').forEach((d,i)=>d.style.filter=`blur(${(clamp((lt-2.5)/2)*(i*1.6)).toFixed(2)}px)`);},
+  s4(lt){$$('.count',$('#s4')).forEach(c=>{const v=+c.dataset.from+(c.dataset.to-c.dataset.from)*eio(clamp((lt-c.dataset.a)/(c.dataset.b-c.dataset.a)));c.textContent=(c.dataset.pre||'')+Math.round(v)+(c.dataset.suf||'')});
+    const n=Math.round(34*clamp((lt-1.8)/1.8));$$('.dot',$('#s4')).forEach((d,i)=>{d.style.background=i<n?(i%3===0?'#c62828':'#e0892b'):'#efe8db';d.style.transform=i<n&&i===n-1?'scale(1.25)':'scale(1)'});},
+  s5(lt){const i=Math.max(0,Math.min(3,Math.floor((lt-2.9)/0.75)));const q=$('#qcycle');q.textContent=Q[i];q.style.fontFamily=QF[i];
+    const ph=((lt-2.9)%0.75)/0.75;q.style.opacity=lt<2.9?1:(i<3?Math.min(1,ph*6,(1-ph)*8):Math.min(1,ph*6));},
+  s6(lt){$('#flowline').style.width=(100*eio(clamp((lt-1.2)/2.4)))+'%'},
+  s7(lt){$('#strike').style.width=`calc(${100*eo(clamp((lt-4.2)/0.6))}% + 12px)`;if(lt<4.2)$('#strike').style.width='0'},
+  s9(lt){W.forEach((w,i)=>{const p=$('#w'+i),c=$('#p'+i);const a=clamp((lt-w[1])/0.6);p.style.opacity=a*(1-ei(clamp((lt-9.58)/0.36)));
+      const L=WL[i];p.setAttribute('stroke-dashoffset',(-lt*30).toFixed(1));const f=((lt-w[1])*0.55+i*0.17)%1;const pt=p.getPointAtLength(L*(f<0?0:f));
+      c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);c.style.opacity=a>=1?Math.min(1,Math.sin(Math.PI*f)*1.6)*(1-ei(clamp((lt-9.58)/0.36))):0;})},
+  s11(lt){const c=$('#cover');const a=clamp((lt-5.05)/0.85);const pl=$('#play').getBoundingClientRect();
+    c.style.left=(pl.left+pl.width/2)+'px';c.style.top=(pl.top+pl.height/2)+'px';c.style.opacity=a>0?1:0;c.style.transform=`translate(-50%,-50%) scale(${eio(a)*420})`;
+    c.style.boxShadow=a>0?'0 0 0 2px #e6dccb':'none';}
+};
+
+const WIPES=[[16,'#dbe8fb'],[32,'#e4e1fb'],[48,'#ffe1cf'],[60,'#d9f0e1'],[80,'#dbe8fb'],[88,'#e4e1fb']];
+function render(t){
+  // background drift
+  const b=[[ -200+80*Math.sin(t*.13), -250+60*Math.cos(t*.11)],[1250+90*Math.cos(t*.12),500+70*Math.sin(t*.1)],[-150+70*Math.cos(t*.09),620+50*Math.sin(t*.14)],[1300+60*Math.sin(t*.1),-300+80*Math.cos(t*.12)]];
+  ['#b1','#b2','#b3','#b4'].forEach((id,i)=>{const e=$(id);e.style.left=b[i][0]+'px';e.style.top=b[i][1]+'px'});
+  $('#grid').style.backgroundPosition=`${-t*6}px ${-t*4}px`;
+  for(const s of scenes){
+    const lt=t-s.a, sd=s.b-s.a, on=lt>=0&&lt<sd;
+    s.el.style.display=on?'block':'none'; if(!on)continue;
+    s.cam.style.transform=`scale(${1+0.035*eio(clamp(lt/sd))})`;
+    for(const it of s.items) applyItem(it,lt,sd);
+    HOOKS[s.el.id]&&HOOKS[s.el.id](lt,sd);
+  }
+  // wipes
+  const w=$('#wipe'); let shown=false;
+  for(const [wt,col] of WIPES){const p=(t-(wt-0.42))/0.84; if(p>=0&&p<=1){shown=true;w.style.display='block';w.style.background=col;
+      const e=eio(p); w.style.left=(1920+400-(1920+400+2600+400)*e)+'px';}}
+  if(!shown)w.style.display='none';
+  const bug=$('#bug');bug.style.opacity=clamp((t-33)/0.6)*(1-clamp((t-87.4)/0.4));
+}
+window.render=render;
+window.ready=document.fonts.ready.then(()=>Promise.all([
+  document.fonts.load('800 100px "Atkinson Hyperlegible Next"'),document.fonts.load('700 30px "Atkinson Hyperlegible Next"'),document.fonts.load('600 30px "Atkinson Hyperlegible Next"'),
+  document.fonts.load('800 36px "Noto Sans Kannada"','ದೃಷ್ಟಿವಾಣಿ ಇದು'),document.fonts.load('800 36px "Noto Sans Tamil"','திருஷ்டிவாணி'),document.fonts.load('800 36px "Noto Sans Devanagari"','दृष्टिवाणी'),
+  document.fonts.load('700 34px "Noto Sans Kannada"','ಇದು ನನ್ನ ರಾತ್ರಿ ಮಾತ್ರೆಯೇ'),document.fonts.load('700 34px "Noto Sans Tamil"','இது என் இரவு'),document.fonts.load('700 34px "Noto Sans Devanagari"','क्या यह मेरी रात की दवा है')
+])).then(()=>{render(0);return true});
+render(0);
+</script>
+</body>
+</html>
