@@ -16,8 +16,12 @@ export interface WorkerEnv {
   SARVAM_API_KEY?: string;
   /** Optional override, e.g. a Flash-Lite model when the free-tier daily quota for Flash runs out. */
   GEMINI_MODEL?: string;
+  /** Base URL of the PaddleOCR service (tunnel, Railway, etc.). Changeable via `wrangler secret put` without a rebuild. */
+  OCR_UPSTREAM_URL?: string;
   ALLOWED_ORIGIN?: string;
 }
+
+const OCR_TIMEOUT_MS = 20_000;
 
 const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
 const GEMINI_TIMEOUT_MS = 25_000;
@@ -336,7 +340,33 @@ export function createWorkerApp() {
       mode: hasGemini && hasSarvam ? 'live' : 'demo_only',
       hasGemini,
       hasSarvam,
+      hasOcr: Boolean(c.env?.OCR_UPSTREAM_URL?.trim()),
     });
+  });
+
+  /**
+   * Same-origin pass-through to the PaddleOCR service so the browser never needs its address.
+   * The body is streamed through untouched; nothing is stored.
+   */
+  app.post('/ocr', async (c) => {
+    const upstreamBase = c.env?.OCR_UPSTREAM_URL?.trim().replace(/\/$/, '');
+    if (!upstreamBase || !/^https?:\/\//i.test(upstreamBase)) {
+      return c.json({ error: 'OCR service is not configured', code: 'OCR_UNAVAILABLE' }, 503);
+    }
+    try {
+      const upstream = await fetch(`${upstreamBase}/ocr`, {
+        method: 'POST',
+        headers: { 'Content-Type': c.req.header('Content-Type') ?? 'application/json' },
+        body: c.req.raw.body,
+        signal: AbortSignal.timeout(OCR_TIMEOUT_MS),
+      });
+      return new Response(upstream.body, {
+        status: upstream.status,
+        headers: { 'Content-Type': upstream.headers.get('Content-Type') ?? 'application/json' },
+      });
+    } catch {
+      return c.json({ error: 'OCR service unreachable', code: 'OCR_UNAVAILABLE' }, 502);
+    }
   });
 
   app.get('/api/tts/voices', (c) => {

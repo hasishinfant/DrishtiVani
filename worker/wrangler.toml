@@ -1,4 +1,4 @@
-name = "drishtivani-worker"
+name = "drishtivani"
 main = "src/index.ts"
 compatibility_date = "2025-05-01"
 
@@ -6,3 +6,8 @@ compatibility_date = "2025-05-01"
 APP_NAME = "DrishtiVani"
 # Free-tier tip: switch to a Flash-Lite model (e.g. "gemini-3.5-flash-lite") if the Flash daily quota runs out
 GEMINI_MODEL = "gemini-3.5-flash-lite"
+
+# Serve the built React app from the same Worker, so /api/* and the voice WebSocket are same-origin
+[assets]
+directory = "../dist"
+not_found_handling = "single-page-application"
