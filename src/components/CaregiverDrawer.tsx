@@ -239,7 +239,7 @@ export function CaregiverDrawer({
                 setFamilyPhone(e.target.value);
                 setFamilySaved(false);
               }}
-              placeholder="WhatsApp number (e.g. 98765 43210)"
+              placeholder="10-digit WhatsApp number"
               className="w-full min-h-[52px] rounded-xl border-2 border-slate-600 bg-slate-950 px-4 text-xl text-white"
             />
             <div role="group" aria-label="Family member's language" className="grid grid-cols-4 gap-2">

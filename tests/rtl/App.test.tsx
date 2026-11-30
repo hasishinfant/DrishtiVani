@@ -127,7 +127,7 @@ describe('DrishtiVani Low-Vision UI, Verdicts, Reminders & Data Deletion', () =>
     await user.click(screen.getByTestId('demo-scenario-cut-strip-red'));
     await waitFor(() => {
       expect(screen.getByTestId('verdict-card')).toHaveAttribute('data-verdict', 'red');
-      expect(screen.getByTestId('verdict-card')).toHaveTextContent(/Unable to Verify/i);
+      expect(screen.getByTestId('verdict-card')).toHaveTextContent(/Expiry Date Not Visible/i);
     });
   });
 

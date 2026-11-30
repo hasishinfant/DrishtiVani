@@ -15,6 +15,7 @@ import type {
   SupportedLanguage,
   VerificationResult,
 } from '../../shared/types.ts';
+import { redReasonText } from '../i18n/reasons.ts';
 import { TRANSLATIONS } from '../i18n/translations.ts';
 import { shouldOfferFamilyAlert } from '../utils/familyAlert.ts';
 import { buildWrongSlotSpeech } from '../utils/intentGuard.ts';
@@ -81,7 +82,10 @@ export function VerdictCard({
       border: 'border-rose-400',
       bg: 'bg-rose-950/95',
       badgeBg: 'bg-rose-400 text-black',
-      label: verification.reasonCode === 'WRONG_TIME_SLOT' ? t.notNowLabel : t.verdictRed,
+      label:
+        verification.reasonCode === 'WRONG_TIME_SLOT'
+          ? t.notNowLabel
+          : (redReasonText(verification, language)?.label ?? t.verdictRed),
       Icon: ShieldAlert,
     },
     lab_info: {
@@ -184,6 +188,15 @@ export function VerdictCard({
       >
         {buildWrongSlotSpeech(verification, language) ?? extraction.plain_explanation_native_script}
       </p>
+
+      {redReasonText(verification, language) && (
+        <p
+          data-testid="verdict-hint"
+          className="rounded-2xl border-2 border-rose-400 bg-slate-900 px-4 py-3 text-2xl font-extrabold leading-snug text-rose-200"
+        >
+          👉 {redReasonText(verification, language)?.hint}
+        </p>
+      )}
 
       <p className="text-2xl leading-snug text-slate-100">{verification.guidance}</p>
 

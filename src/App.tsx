@@ -39,6 +39,7 @@ import {
   updatePreferences,
 } from './db/database.ts';
 import type { DemoScenario } from './demo/scenarios.ts';
+import { redReasonText } from './i18n/reasons.ts';
 import { TRANSLATIONS } from './i18n/translations.ts';
 import {
   analyzeDocument,
@@ -573,6 +574,13 @@ export function App() {
               .replace('{timing}', verification.suggestedReminder.writtenTiming)
               .replace('{time}', verification.suggestedReminder.humanTimeLabel)}`;
             void speakText(askText, 0.85, { langOverride: lang });
+          } else if (redReasonText(verification, lang)) {
+            // Say exactly why and what to do next, not a generic "Unable to verify"
+            setPendingReminder(null);
+            const reason = redReasonText(verification, lang)!;
+            void speakText(`${reason.label}. ${extracted.plain_explanation_native_script} ${reason.hint}`, 0.85, {
+              langOverride: lang,
+            });
           } else {
             setPendingReminder(null);
             const verdictPrefix =
