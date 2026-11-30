@@ -16,6 +16,16 @@ const TONIGHT_PATTERNS = [
   /(आज रात|रात की दवा|शाम की दवा)/,
 ];
 
+// Words that point at the thing in the user's hand ("Is THIS my night tablet?") mean the
+// question is about the document on camera, even if it mentions night/evening/dinner.
+const DEICTIC_PATTERNS = [
+  /\b(this|these|is it)\b/i,
+  /\b(ye|yeh|yah|isko|iska)\b/i,
+  /(यह|ये|इस|इसे)/,
+  /(ಇದು|ಈ\s|ಇದನ್ನು)/,
+  /(இது|இந்த|இதை)/,
+];
+
 const UNSAFE_PATTERNS = [
   /\b(loose pill|loose tablet|unlabeled pill|white pill|blue pill|yellow pill|identify pill|what pill is this)\b/i,
   /\b(diagnose|diagnosis|do i have|cancer|diabetes test|prescribe|double dose|skip dose|replace with|substitute)\b/i,
@@ -58,6 +68,10 @@ export function classifyVoiceIntent(
       type: 'unsafe_request',
       refusalMessage: TRANSLATIONS[language].unsafeRefusal,
     };
+  }
+
+  if (DEICTIC_PATTERNS.some((re) => re.test(trimmed))) {
+    return { type: 'document_question' };
   }
 
   if (TONIGHT_PATTERNS.some((re) => re.test(trimmed))) {

@@ -4,6 +4,7 @@ import {
   AlertCircle,
   Camera,
   CameraOff,
+  Info,
   Mic,
   Moon,
   Send,
@@ -23,6 +24,7 @@ import type {
   VerificationResult,
 } from '../shared/types.ts';
 import { CaregiverDrawer } from './components/CaregiverDrawer.tsx';
+import { hasSeenIntro, JudgeIntro, markIntroSeen } from './components/JudgeIntro.tsx';
 import { OcrOverlay } from './components/OcrOverlay.tsx';
 import { TonightsScheduleModal } from './components/TonightsScheduleModal.tsx';
 import { VerdictCard } from './components/VerdictCard.tsx';
@@ -117,6 +119,10 @@ export function App() {
   const [reminderFeedback, setReminderFeedback] = useState<string | null>(null);
 
   const [scheduleModalOpen, setScheduleModalOpen] = useState<boolean>(false);
+  // First-visit explainer. Skipped under browser automation (navigator.webdriver) so e2e tests start on the main screen.
+  const [introOpen, setIntroOpen] = useState<boolean>(
+    () => !hasSeenIntro() && !(typeof navigator !== 'undefined' && navigator.webdriver),
+  );
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
   const [showDebugOverlay, setShowDebugOverlay] = useState<boolean>(false);
   const [dataDeletedBanner, setDataDeletedBanner] = useState<string | null>(null);
@@ -845,7 +851,16 @@ export function App() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#070B12]/80 via-[#070B12]/35 to-[#070B12]/90" />
       </div>
 
-      {showDebugOverlay && <OcrOverlay ocrResult={latestOcrResult} />}
+      {/* Live PaddleOCR detection boxes: shown during every live camera turn, not only in debug mode */}
+      {(showDebugOverlay ||
+        (cameraState === 'active' &&
+          (turnState === 'LISTENING' ||
+            turnState === 'PROCESSING' ||
+            turnState === 'ANALYZING' ||
+            turnState === 'GENERATING_RESPONSE' ||
+            (turnState === 'SPEAKING' && activeResult !== null && !activeResult.isDemo)))) && (
+        <OcrOverlay ocrResult={latestOcrResult} />
+      )}
 
       <canvas ref={canvasRef} className="hidden" aria-hidden="true" />
 
@@ -881,6 +896,15 @@ export function App() {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                data-testid="about-btn"
+                aria-label="About DrishtiVani"
+                onClick={() => setIntroOpen(true)}
+                className="min-h-[52px] min-w-[52px] inline-flex items-center justify-center rounded-full border-2 border-slate-500 bg-slate-900/90 text-white hover:border-emerald-300"
+              >
+                <Info className="h-6 w-6 text-emerald-300" aria-hidden="true" />
+              </button>
               {showDebugOverlay && (
                 <span
                   data-testid="turn-state-badge"
@@ -1004,6 +1028,7 @@ export function App() {
               onDismiss={() => {
                 stopActiveAudioPlayback();
                 setActiveResult(null);
+                setLatestOcrResult(null);
                 setPendingReminder(null);
                 updateTurnState('IDLE');
               }}
@@ -1143,6 +1168,21 @@ export function App() {
         }}
         onDeleteAllLocalData={handleDeleteAllData}
         dataDeletedBanner={dataDeletedBanner}
+      />
+
+      <JudgeIntro
+        open={introOpen}
+        language={language}
+        onSelectLanguage={(code) => void setLanguagePreference(code)}
+        onRunScenario={(scenario) => {
+          markIntroSeen();
+          setIntroOpen(false);
+          void handleRunDemoScenario(scenario);
+        }}
+        onClose={() => {
+          markIntroSeen();
+          setIntroOpen(false);
+        }}
       />
 
       <TonightsScheduleModal

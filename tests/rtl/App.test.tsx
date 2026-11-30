@@ -9,6 +9,8 @@ describe('DrishtiVani Low-Vision UI, Verdicts, Reminders & Data Deletion', () =>
     cleanup();
     await deleteAllLocalData();
     await initializeAppStorage();
+    // deleteAllLocalData clears localStorage; start on the main screen unless a test opts into the intro
+    window.localStorage.setItem('drishtivani.introSeen', '1');
 
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(
@@ -16,6 +18,28 @@ describe('DrishtiVani Low-Vision UI, Verdicts, Reminders & Data Deletion', () =>
         { status: 200, headers: { 'Content-Type': 'application/json' } },
       ),
     );
+  });
+
+  it('explains the problem and innovation on first visit and runs a sample strip in one tap', async () => {
+    window.localStorage.removeItem('drishtivani.introSeen');
+    const user = userEvent.setup();
+    render(<App />);
+
+    const intro = screen.getByTestId('judge-intro');
+    expect(intro).toHaveTextContent('The problem');
+    expect(intro).toHaveTextContent('Core innovation');
+    expect(intro).toHaveTextContent('AI never decides safety');
+
+    await user.click(screen.getByTestId('intro-scenario-wrong-strength-red'));
+    await waitFor(() => {
+      expect(screen.queryByTestId('judge-intro')).not.toBeInTheDocument();
+      expect(screen.getByTestId('verdict-card')).toHaveAttribute('data-verdict', 'red');
+    });
+    expect(window.localStorage.getItem('drishtivani.introSeen')).toBe('1');
+
+    // The About button reopens it
+    await user.click(screen.getByTestId('about-btn'));
+    expect(screen.getByTestId('judge-intro')).toBeInTheDocument();
   });
 
   it('keeps Elder Home Screen clean and switches languages inside Caregiver modal', async () => {

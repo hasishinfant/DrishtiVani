@@ -218,6 +218,27 @@ app.add_middleware(
 )
 
 
+def _preload_pipelines() -> None:
+    """Warm the OCR pipelines listed in OCR_PRELOAD (e.g. "en-IN,kn-IN") so the first request is fast."""
+    for raw in os.environ.get("OCR_PRELOAD", "en-IN").split(","):
+        lang = raw.strip()
+        if lang not in REC_MODEL_NAMES:
+            continue
+        try:
+            t0 = time.perf_counter()
+            pipeline = _get_pipeline(lang)  # type: ignore[arg-type]
+            # One tiny inference initialises the runtime kernels as well as the weights
+            list(pipeline.predict(np.full((64, 256, 3), 255, dtype=np.uint8)))
+            print(f"[warmup] {lang} ready in {time.perf_counter() - t0:.1f}s", flush=True)
+        except Exception as exc:  # warm-up must never stop the server from starting
+            print(f"[warmup] {lang} failed: {exc}", flush=True)
+
+
+@app.on_event("startup")
+def _start_warmup() -> None:
+    threading.Thread(target=_preload_pipelines, daemon=True).start()
+
+
 @app.get("/health")
 def health() -> dict[str, Any]:
     det_ready = model_local_dir(DET_MODEL_REPO, DEFAULT_MODELS_ROOT).exists()

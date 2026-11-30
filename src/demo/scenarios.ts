@@ -1,7 +1,7 @@
 import type { ExtractionResult, SavedPrescription, SupportedLanguage } from '../../shared/types.ts';
 
 export interface DemoScenario {
-  id: 'verified-match' | 'brand-swap-amber' | 'cut-strip-red' | 'prescription-reminder';
+  id: 'verified-match' | 'brand-swap-amber' | 'wrong-strength-red' | 'cut-strip-red' | 'prescription-reminder';
   title: string;
   subtitle: string;
   expectedVerdict: 'green' | 'amber' | 'red';
@@ -99,6 +99,16 @@ const EXPLANATION = {
       'இது ஓபிமெட் எஸ்ஆர் 500 மாத்திரை, மெட்ஃபார்மின் 500 மிகி. பிராண்ட் பெயர் வேறுபடுவதால் மருந்தாளரிடம் உறுதிப்படுத்தவும்.',
     'hi-IN':
       'यह ओबिमेट एसआर 500 है जिसमें मेटफॉर्मिन 500 मिलीग्राम है। ब्रांड नाम अलग है, इसलिए लेने से पहले पंजीकृत फार्मासिस्ट से पुष्टि करें।',
+  },
+  wrongStrength: {
+    'en-IN':
+      'Stop. This strip is Glycomet-SR 1000, Metformin 1000 mg. Your doctor prescribed 500 mg. This is double the strength. Do not take it—show it to your pharmacist.',
+    'kn-IN':
+      'ನಿಲ್ಲಿ. ಇದು ಗ್ಲೈಕೊಮೆಟ್ ಎಸ್ಆರ್ 1000, ಮೆಟ್‌ಫಾರ್ಮಿನ್ 1000 ಮಿಗ್ರಾಂ. ನಿಮ್ಮ ವೈದ್ಯರು 500 ಮಿಗ್ರಾಂ ಬರೆದಿದ್ದಾರೆ. ಇದನ್ನು ತೆಗೆದುಕೊಳ್ಳಬೇಡಿ, ಔಷಧಿಕಾರರಿಗೆ ತೋರಿಸಿ.',
+    'ta-IN':
+      'நிறுத்துங்கள். இது கிளைகோமெட் எஸ்ஆர் 1000, மெட்ஃபார்மின் 1000 மிகி. உங்கள் மருத்துவர் 500 மிகி எழுதியுள்ளார். இதை எடுக்காதீர்கள், மருந்தாளரிடம் காட்டுங்கள்.',
+    'hi-IN':
+      'रुकिए। यह ग्लाइकोमेट-एसआर 1000, मेटफॉर्मिन 1000 मिलीग्राम है। आपके डॉक्टर ने 500 मिलीग्राम लिखा है। इसे न लें—अपने फार्मासिस्ट को दिखाएँ।',
   },
   cutStrip: {
     'en-IN':
@@ -216,8 +226,54 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
     }),
   },
   {
+    id: 'wrong-strength-red',
+    title: '3. Wrong Strength → Red',
+    subtitle: 'Glycomet-SR 1000 vs prescribed 500 mg • Double strength caught',
+    expectedVerdict: 'red',
+    syntheticQuestion: {
+      'en-IN': 'Is this my evening diabetes tablet?',
+      'kn-IN': 'ಇದು ನನ್ನ ರಾತ್ರಿ ಶುಗರ್ ಮಾತ್ರೆಯೇ?',
+      'ta-IN': 'இது என் இரவு சர்க்கரை மாத்திரையா?',
+      'hi-IN': 'क्या यह मेरी रात की शुगर की दवाई है?',
+    },
+    syntheticSavedPrescriptions: [BASELINE_GLYCOMET],
+    syntheticSvgDataUrl: makeStripSvg(
+      'Glycomet-SR 1000',
+      'Metformin Hydrochloride IP',
+      '1000 mg • Sustained Release',
+      'EXP 09/2027',
+      '#EF4444',
+    ),
+    extractionByLanguage: (lang) => ({
+      document_type: 'medicine_strip',
+      medicine_name: 'Metformin Hydrochloride 1000 mg',
+      brand_name: 'Glycomet-SR 1000',
+      active_ingredients: ['Metformin Hydrochloride'],
+      strength_value: '1000',
+      strength_unit: 'mg',
+      dosage_form: 'Tablet',
+      formulation: 'Sustained Release',
+      expiry_month_year: '09/2027',
+      prescription_instructions: null,
+      written_timing: null,
+      lab_values: [],
+      field_readability: {
+        brand_name: 'clear',
+        medicine_name: 'clear',
+        active_ingredients: 'clear',
+        strength_value: 'clear',
+        strength_unit: 'clear',
+        dosage_form: 'clear',
+        formulation: 'clear',
+        expiry_month_year: 'clear',
+      },
+      missing_fields: [],
+      plain_explanation_native_script: EXPLANATION.wrongStrength[lang],
+    }),
+  },
+  {
     id: 'cut-strip-red',
-    title: '3. Cut Strip Missing Expiry → Red',
+    title: '4. Cut Strip Missing Expiry → Red',
     subtitle: 'Expiry cut off • Reported as Unable to Verify (not confirmed expired)',
     expectedVerdict: 'red',
     syntheticQuestion: {
@@ -262,7 +318,7 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
   },
   {
     id: 'prescription-reminder',
-    title: '4. Prescription-to-Confirmed-Reminder',
+    title: '5. Prescription-to-Confirmed-Reminder',
     subtitle: 'Telma 40 • Extracts "after dinner" & asks confirmation for 8:00 PM',
     expectedVerdict: 'green',
     syntheticQuestion: {
