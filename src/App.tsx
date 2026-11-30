@@ -557,6 +557,9 @@ export function App() {
     setPartialTranscript('');
     setFinalTranscript('');
     rollingFramesRef.current = [];
+    // Drop OCR from any previous label so it is never cross-checked against a new one
+    rollingOcrRef.current = [];
+    setLatestOcrResult(null);
     highEnergyCountRef.current = 0;
 
     if (isOffline) {
@@ -740,6 +743,8 @@ export function App() {
     setStatusBanner(null);
     setCoachingMessage(t.moveCloserCoach);
     updateTurnState('LISTENING');
+    // Force fresh OCR on the new close-up frames instead of reusing the blurry view's OCR
+    rollingOcrRef.current = [];
 
     const sampledFrames: SampledFrame[] = [];
     for (let i = 0; i < 3; i++) {

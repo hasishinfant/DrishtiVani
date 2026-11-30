@@ -694,4 +694,146 @@ test.describe('DrishtiVani Real-Time Voice & Camera E2E Flows', () => {
 
     await context.close();
   });
+
+  test('does not cross-check OCR from a previous strip against a new strip (stale OCR regression)', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      permissions: ['camera', 'microphone'],
+    });
+    const page = await context.newPage();
+
+    // Strip A (first turn) reads 850 mg; strip B (second turn) reads 500 mg.
+    let ocrPhase: 'A' | 'B' = 'A';
+    let analyzeCalls = 0;
+    let secondTurnOcrTexts: string[] = [];
+
+    const ocrBody = (line: string) => ({
+      text: `${line}\nEXP 08/2027`,
+      lines: [
+        { text: line, confidence: 0.96, bbox: [[24, 30], [280, 30], [280, 68], [24, 68]], readable: true },
+        { text: 'EXP 08/2027', confidence: 0.93, bbox: [[24, 90], [180, 90], [180, 120], [24, 120]], readable: true },
+      ],
+      bounding_boxes: [[[24, 30], [280, 30], [280, 68], [24, 68]]],
+      recognition_confidence: 0.945,
+      selected_language: 'en-IN',
+      detection_model: 'PP-OCRv5_mobile_det',
+      recognition_model: 'en_PP-OCRv5_mobile_rec',
+      unreadable_regions: [],
+      image_width: 320,
+      image_height: 240,
+      latency_ms: 50,
+    });
+
+    const extraction = (strength: string) => ({
+      document_type: 'medicine_strip',
+      medicine_name: `Metformin Hydrochloride ${strength} mg`,
+      brand_name: `Glycomet-SR ${strength}`,
+      active_ingredients: ['Metformin Hydrochloride'],
+      strength_value: strength,
+      strength_unit: 'mg',
+      dosage_form: 'Tablet',
+      formulation: 'Sustained Release',
+      expiry_month_year: '08/2027',
+      prescription_instructions: null,
+      written_timing: null,
+      lab_values: [],
+      field_readability: {
+        brand_name: 'clear',
+        medicine_name: 'clear',
+        active_ingredients: 'clear',
+        strength_value: 'clear',
+        strength_unit: 'clear',
+        expiry_month_year: 'clear',
+      },
+      missing_fields: [],
+      plain_explanation_native_script: `Label shows Glycomet-SR ${strength} mg.`,
+    });
+
+    await page.route('**/api/health', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true, mode: 'live', hasGemini: true, hasSarvam: true }),
+      });
+    });
+
+    await page.route('**/ocr', async (route) => {
+      const line = ocrPhase === 'A' ? 'Glycomet-SR 850 mg' : 'Glycomet-SR 500 mg';
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(ocrBody(line)),
+      });
+    });
+
+    await page.routeWebSocket('**/api/sarvam/stt*', (ws) => {
+      ws.send(JSON.stringify({ event: 'session.begin', request_id: 'req-stale-ocr' }));
+      let chunks = 0;
+      ws.onMessage((message) => {
+        const msg = JSON.parse(String(message)) as { event?: string };
+        if (msg.event === 'audio_input') {
+          chunks += 1;
+          // Wait ~1.2 s so rolling OCR has run on this strip before the question ends
+          if (chunks === 12) {
+            ws.send(
+              JSON.stringify({
+                event: 'transcript.final',
+                utterance_idx: 0,
+                text: 'Verify this medicine strip',
+              }),
+            );
+          }
+        }
+      });
+    });
+
+    await page.route('**/api/analyze', async (route) => {
+      analyzeCalls += 1;
+      const body = route.request().postDataJSON() as {
+        ocr_results?: Array<{ lines: Array<{ text: string }> }>;
+      };
+      if (analyzeCalls === 2) {
+        secondTurnOcrTexts = (body.ocr_results ?? []).flatMap((r) => r.lines.map((l) => l.text));
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(extraction(analyzeCalls === 1 ? '850' : '500')),
+      });
+    });
+
+    await page.route('**/api/tts', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          audioBase64: TINY_MP3_BASE64,
+          mimeType: 'audio/mpeg',
+          speaker: 'ritu_en_medical',
+          pace: 0.85,
+        }),
+      });
+    });
+
+    await page.goto('/');
+
+    // Turn 1: strip A
+    await page.getByTestId('tap-and-speak-btn').click();
+    await expect(page.getByTestId('verdict-card')).toBeVisible();
+    // Let rolling OCR keep collecting strip-A results after the answer, as on a real device
+    await page.waitForTimeout(1500);
+    await page.getByRole('button', { name: 'Close result' }).click();
+
+    // Turn 2: user now points the camera at strip B and asks again
+    ocrPhase = 'B';
+    await page.getByTestId('tap-and-speak-btn').click();
+    await expect.poll(() => analyzeCalls).toBe(2);
+
+    expect(secondTurnOcrTexts.length).toBeGreaterThanOrEqual(1);
+    expect(secondTurnOcrTexts.some((t) => t.includes('850'))).toBe(false);
+    await expect(page.getByTestId('verdict-card')).toHaveAttribute('data-verdict', 'green');
+
+    await context.close();
+  });
 });
