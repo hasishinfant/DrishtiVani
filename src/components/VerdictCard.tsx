@@ -23,6 +23,7 @@ interface VerdictCardProps {
   verification: VerificationResult;
   isDemo: boolean;
   demoImageUrl?: string | null;
+  askedQuestion?: string | null;
   spokenEngineLabel: string | null;
   showDebugInfo?: boolean;
   pendingReminder: SuggestedReminder | null;
@@ -42,6 +43,7 @@ export function VerdictCard({
   verification,
   isDemo,
   demoImageUrl,
+  askedQuestion,
   spokenEngineLabel,
   showDebugInfo = false,
   pendingReminder,
@@ -108,6 +110,19 @@ export function VerdictCard({
           className="rounded-xl bg-amber-300 px-3 py-2 text-lg font-extrabold text-black"
         >
           {t.demoModeBanner}
+        </div>
+      )}
+
+      {askedQuestion && (
+        <div
+          data-testid="asked-question"
+          className="flex items-start gap-3 rounded-2xl border-2 border-sky-400 bg-sky-950 px-4 py-3"
+        >
+          <MessageCircleQuestion className="mt-1 h-7 w-7 shrink-0 text-sky-300" aria-hidden="true" />
+          <div>
+            <p className="text-base font-bold text-sky-300">{t.youAskedLabel}</p>
+            <p className="text-2xl font-bold leading-snug text-white">“{askedQuestion}”</p>
+          </div>
         </div>
       )}
 

@@ -16,6 +16,7 @@ export interface LanguageStrings {
   cameraUnavailable: string;
   externalAiNotice: string;
   demoModeBanner: string;
+  youAskedLabel: string;
   quotaFallbackBanner: string;
   offlineBanner: string;
   holdSteadySpeak: string;
@@ -50,6 +51,7 @@ export interface LanguageStrings {
 export const TRANSLATIONS: Record<SupportedLanguage, LanguageStrings> = {
   'en-IN': {
     nativeName: 'English',
+    youAskedLabel: 'You asked',
     wrongSlotTemplate: 'Stop. {found} is your {foundSlot} medicine, not your {asked} medicine. Do not take it now.',
     wrongSlotExpected: 'Your {asked} medicine is {expected}.',
     slotNames: { morning: 'morning', afternoon: 'afternoon', night: 'night' },
@@ -99,6 +101,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, LanguageStrings> = {
   },
   'kn-IN': {
     nativeName: 'ಕನ್ನಡ',
+    youAskedLabel: 'ನೀವು ಕೇಳಿದ್ದು',
     wrongSlotTemplate: 'ನಿಲ್ಲಿ. {found} ನಿಮ್ಮ {foundSlot} ಮಾತ್ರೆ, {asked} ಮಾತ್ರೆ ಅಲ್ಲ. ಈಗ ತೆಗೆದುಕೊಳ್ಳಬೇಡಿ.',
     wrongSlotExpected: 'ನಿಮ್ಮ {asked} ಮಾತ್ರೆ {expected}.',
     slotNames: { morning: 'ಬೆಳಿಗ್ಗೆಯ', afternoon: 'ಮಧ್ಯಾಹ್ನದ', night: 'ರಾತ್ರಿಯ' },
@@ -148,6 +151,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, LanguageStrings> = {
   },
   'ta-IN': {
     nativeName: 'தமிழ்',
+    youAskedLabel: 'நீங்கள் கேட்டது',
     wrongSlotTemplate: 'நிறுத்துங்கள். {found} உங்கள் {foundSlot} மாத்திரை, {asked} மாத்திரை அல்ல. இப்போது எடுக்காதீர்கள்.',
     wrongSlotExpected: 'உங்கள் {asked} மாத்திரை {expected}.',
     slotNames: { morning: 'காலை', afternoon: 'மதிய', night: 'இரவு' },
@@ -197,6 +201,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, LanguageStrings> = {
   },
   'hi-IN': {
     nativeName: 'हिन्दी',
+    youAskedLabel: 'आपने पूछा',
     wrongSlotTemplate: 'रुकिए। {found} आपकी {foundSlot} की दवा है, {asked} की नहीं। इसे अभी न लें।',
     wrongSlotExpected: 'आपकी {asked} की दवा {expected} है।',
     slotNames: { morning: 'सुबह', afternoon: 'दोपहर', night: 'रात' },

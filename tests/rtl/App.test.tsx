@@ -34,6 +34,8 @@ describe('DrishtiVani Low-Vision UI, Verdicts, Reminders & Data Deletion', () =>
     await waitFor(() => {
       expect(screen.queryByTestId('judge-intro')).not.toBeInTheDocument();
       expect(screen.getByTestId('verdict-card')).toHaveAttribute('data-verdict', 'red');
+      // The sample strip's question is shown as what the elder asked
+      expect(screen.getByTestId('asked-question')).toHaveTextContent('Is this my evening diabetes tablet?');
     });
     expect(window.localStorage.getItem('drishtivani.introSeen')).toBe('1');
 

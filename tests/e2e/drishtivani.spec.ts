@@ -836,4 +836,47 @@ test.describe('DrishtiVani Real-Time Voice & Camera E2E Flows', () => {
 
     await context.close();
   });
+
+  test('sample strip speaks the elder question in a second voice, then the answer', async ({ browser }) => {
+    const context = await browser.newContext({ permissions: ['camera', 'microphone'] });
+    const page = await context.newPage();
+    const ttsRequests: Array<{ text: string; speaker?: string; language_code: string }> = [];
+
+    await page.route('**/api/health', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true, mode: 'live', hasGemini: true, hasSarvam: true }),
+      });
+    });
+    await page.route('**/api/tts', async (route) => {
+      const body = route.request().postDataJSON() as { text: string; speaker?: string; language_code: string };
+      ttsRequests.push(body);
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          audioBase64: TINY_MP3_BASE64,
+          mimeType: 'audio/mpeg',
+          speaker: body.speaker ?? 'ritu_en_medical',
+          pace: 0.85,
+        }),
+      });
+    });
+
+    await page.goto('/');
+    await page.getByTestId('caregiver-drawer-toggle').click();
+    await page.getByTestId('demo-scenario-wrong-time-red').click();
+
+    await expect(page.getByTestId('asked-question')).toContainText('Is this my night tablet?');
+    await expect.poll(() => ttsRequests.length, { timeout: 15_000 }).toBeGreaterThanOrEqual(2);
+
+    expect(ttsRequests[0].text).toBe('Is this my night tablet?');
+    expect(ttsRequests[0].speaker).toBeTruthy();
+    // A different person from the answer voice (ritu_*)
+    expect(ttsRequests[0].speaker?.startsWith('ritu_')).toBe(false);
+    expect(ttsRequests[1].text).toContain('Stop. Amlopress 5 is your morning medicine');
+
+    await context.close();
+  });
 });

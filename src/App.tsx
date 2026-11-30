@@ -43,6 +43,7 @@ import { TRANSLATIONS } from './i18n/translations.ts';
 import {
   analyzeDocument,
   ApiError,
+  DEFAULT_VOICES_BY_LANGUAGE,
   fetchHealth,
   isQuotaOrUnavailableError,
   runOcrOnFrame,
@@ -75,6 +76,8 @@ interface ActiveResult {
   verification: VerificationResult;
   isDemo: boolean;
   demoImageUrl?: string | null;
+  /** The question that was asked (spoken by the user, or the sample strip's synthetic question). */
+  askedQuestion?: string;
 }
 
 const SAMPLE_GREETING_BY_LANGUAGE: Record<SupportedLanguage, string> = {
@@ -148,6 +151,8 @@ export function App() {
   const highEnergyCountRef = useRef<number>(0);
   const lastQuestionRef = useRef<string>('');
   const processingLockRef = useRef<boolean>(false);
+  // Bumped whenever a sample-strip conversation should stop (dismiss, new sample, live question)
+  const demoRunRef = useRef<number>(0);
 
   const updateTurnState = useCallback((next: TurnState) => {
     turnStateRef.current = next;
@@ -501,6 +506,7 @@ export function App() {
             verification,
             isDemo: false,
             demoImageUrl: null,
+            askedQuestion: cleaned,
           });
           setReminderFeedback(null);
           updateTurnState('GENERATING_RESPONSE');
@@ -566,6 +572,7 @@ export function App() {
   );
 
   const startRealtimeListening = useCallback(async () => {
+    demoRunRef.current += 1;
     setStatusBanner(null);
     setCoachingMessage(null);
     setDataDeletedBanner(null);
@@ -782,6 +789,7 @@ export function App() {
 
   const handleRunDemoScenario = useCallback(
     async (scenario: DemoScenario) => {
+      const runId = ++demoRunRef.current;
       stopActiveAudioPlayback();
       await stopRealtimeSession();
       setStatusBanner(null);
@@ -789,6 +797,7 @@ export function App() {
       setDataDeletedBanner(null);
 
       const extracted = scenario.extractionByLanguage(language);
+      const question = scenario.syntheticQuestion[language];
       // Sample strips always use their own synthetic records so the demo is predictable for every visitor
       const baseline = scenario.syntheticSavedPrescriptions;
       const verification = await verifyExtraction({
@@ -802,25 +811,50 @@ export function App() {
         verification,
         isDemo: true,
         demoImageUrl: scenario.syntheticSvgDataUrl,
+        askedQuestion: question,
       });
       setReminderFeedback(null);
 
+      let answerText: string;
       const wrongSlotSpeech = buildWrongSlotSpeech(verification, language);
       if (wrongSlotSpeech) {
         setPendingReminder(null);
-        void speakText(wrongSlotSpeech, 0.85);
+        answerText = wrongSlotSpeech;
       } else if (verification.suggestedReminder && extracted.document_type === 'prescription') {
         setPendingReminder(verification.suggestedReminder);
-        const prompt = `${extracted.plain_explanation_native_script} ${t.reminderAskTemplate
+        answerText = `${extracted.plain_explanation_native_script} ${t.reminderAskTemplate
           .replace('{timing}', verification.suggestedReminder.writtenTiming)
           .replace('{time}', verification.suggestedReminder.humanTimeLabel)}`;
-        void speakText(prompt, 0.85);
       } else {
         setPendingReminder(null);
-        void speakText(extracted.plain_explanation_native_script, 0.85);
+        answerText = extracted.plain_explanation_native_script;
       }
+
+      // A short spoken conversation: the elder's question in a second voice, then DrishtiVani's answer
+      if (isOffline || !hasSarvam || quotaExhaustedMode) {
+        // Device voice cannot queue two utterances reliably, so say both in one
+        void speakText(`${question} … ${answerText}`, 0.85);
+        return;
+      }
+      // A different person from the answering voice (e.g. Chetan asks, Chaitra answers)
+      const answerPerson = selectedSpeaker.split('_')[0];
+      const questionVoice =
+        DEFAULT_VOICES_BY_LANGUAGE[language].find((v) => v.id.split('_')[0] !== answerPerson)?.id ??
+        DEFAULT_VOICES_BY_LANGUAGE[language].find((v) => v.id !== selectedSpeaker)?.id;
+      await speakText(question, 0.9, questionVoice ? { speakerOverride: questionVoice } : undefined);
+      if (demoRunRef.current !== runId) return;
+      void speakText(answerText, 0.85);
     },
-    [language, prescriptions, speakText, stopRealtimeSession, t.reminderAskTemplate],
+    [
+      hasSarvam,
+      isOffline,
+      language,
+      quotaExhaustedMode,
+      selectedSpeaker,
+      speakText,
+      stopRealtimeSession,
+      t.reminderAskTemplate,
+    ],
   );
 
   const handleDeleteAllData = useCallback(async () => {
@@ -1017,6 +1051,7 @@ export function App() {
               extraction={activeResult.extraction}
               verification={activeResult.verification}
               isDemo={activeResult.isDemo}
+              askedQuestion={activeResult.askedQuestion ?? null}
               demoImageUrl={activeResult.demoImageUrl}
               spokenEngineLabel={spokenEngineLabel}
               showDebugInfo={showDebugOverlay}
@@ -1037,6 +1072,7 @@ export function App() {
               }}
               onDeclineReminder={() => setPendingReminder(null)}
               onDismiss={() => {
+                demoRunRef.current += 1;
                 stopActiveAudioPlayback();
                 setActiveResult(null);
                 setLatestOcrResult(null);
