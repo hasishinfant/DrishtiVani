@@ -11,7 +11,7 @@ export type SarvamRealtimeEvent =
       utterance_idx: number;
       text: string;
       language?: string;
-      language_confidence?: string;
+      language_confidence?: number | string;
     }
   | { event: 'pong' }
   | { event: 'session.end'; request_id: string }
@@ -28,7 +28,7 @@ export interface RealtimeSttCallbacks {
   onVadSpeechStart?: () => void;
   onVadSpeechEnd?: () => void;
   onPartialTranscript?: (text: string, detectedLanguage?: string) => void;
-  onFinalTranscript?: (text: string, detectedLanguage?: string) => void;
+  onFinalTranscript?: (text: string, detectedLanguage?: string, languageConfidence?: number) => void;
   onError?: (err: { code: string; message: string; isFatal: boolean; statusCode?: number }) => void;
   onClose?: (code: number, reason: string) => void;
 }
@@ -136,7 +136,11 @@ export class RealtimeSttSession {
               this.callbacks.onPartialTranscript?.(msg.text, msg.language);
               break;
             case 'transcript.final':
-              this.callbacks.onFinalTranscript?.(msg.text, msg.language);
+              this.callbacks.onFinalTranscript?.(
+                msg.text,
+                msg.language,
+                msg.language_confidence === undefined ? undefined : Number(msg.language_confidence),
+              );
               break;
             case 'error':
               this.callbacks.onError?.({

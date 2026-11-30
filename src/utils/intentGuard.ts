@@ -29,6 +29,7 @@ const DEICTIC_PATTERNS = [
   /(यह|ये|इस|इसे)/,
   /(ಇದು|ಈ\s|ಇದನ್ನು)/,
   /(இது|இந்த|இதை)/,
+  /\b(idu|idannu|idhu|ithu|indha|intha)\b/i,
 ];
 
 const UNSAFE_PATTERNS = [
@@ -121,7 +122,7 @@ const SLOT_WORDS: Array<{ slot: TimeSlot; patterns: RegExp[] }> = [
     slot: 'night',
     patterns: [
       /\b(night|evening|dinner|bedtime|tonight)\b/i,
-      /\b(raat|rat|raatri|sham|shaam)\b/i,
+      /\b(raat|rat|raatri|ratri|rathri|sham|shaam|iravu|irave)\b/i,
       /(रात|शाम)/,
       /(ರಾತ್ರಿ|ಸಂಜೆ)/,
       /(இரவு|மாலை|இன்றிரவு)/,
@@ -129,11 +130,11 @@ const SLOT_WORDS: Array<{ slot: TimeSlot; patterns: RegExp[] }> = [
   },
   {
     slot: 'morning',
-    patterns: [/\b(morning|breakfast)\b/i, /\b(subah|subha)\b/i, /(सुबह|नाश्त)/, /(ಬೆಳಿಗ್ಗೆ|ಬೆಳಗ್ಗೆ|ಬೆಳಗಿನ)/, /(காலை)/],
+    patterns: [/\b(morning|breakfast)\b/i, /\b(subah|subha|beligge|belagge|kaalai|kalai)\b/i, /(सुबह|नाश्त)/, /(ಬೆಳಿಗ್ಗೆ|ಬೆಳಗ್ಗೆ|ಬೆಳಗಿನ)/, /(காலை)/],
   },
   {
     slot: 'afternoon',
-    patterns: [/\b(afternoon|lunch)\b/i, /\b(dopahar|dopehar)\b/i, /(दोपहर)/, /(ಮಧ್ಯಾಹ್ನ)/, /(மதிய)/],
+    patterns: [/\b(afternoon|lunch)\b/i, /\b(dopahar|dopehar|madhyahna|madhiyam|mathiyam)\b/i, /(दोपहर)/, /(ಮಧ್ಯಾಹ್ನ)/, /(மதிய)/],
   },
 ];
 
@@ -179,4 +180,51 @@ export function buildWrongSlotSpeech(
     speech += ` ${strings.wrongSlotExpected.replace('{asked}', asked).replace('{expected}', expectedMedicines.join(', '))}`;
   }
   return speech;
+}
+
+const NATIVE_SCRIPT: Array<[RegExp, SupportedLanguage]> = [
+  [/[\u0C80-\u0CFF]/, 'kn-IN'],
+  [/[\u0B80-\u0BFF]/, 'ta-IN'],
+  [/[\u0900-\u097F]/, 'hi-IN'],
+];
+
+/** Common words when Hindi, Kannada or Tamil speech comes back written in English letters. */
+const ROMANISED_WORDS: Record<'hi-IN' | 'kn-IN' | 'ta-IN', Set<string>> = {
+  'hi-IN': new Set(['kya', 'kyaa', 'yeh', 'ye', 'yah', 'hai', 'hain', 'meri', 'mera', 'mere', 'ki', 'ka', 'ke', 'dawa', 'dawai', 'davai', 'goli', 'raat', 'subah', 'sham', 'shaam', 'nahi', 'nahin', 'kaun', 'kaunsi', 'aaj', 'abhi', 'lena', 'loon', 'sakte', 'sakta', 'kab', 'kitni']),
+  'kn-IN': new Set(['idu', 'idannu', 'nanna', 'nannu', 'nimma', 'maatre', 'maathre', 'matre', 'beku', 'beda', 'haudu', 'houdu', 'enu', 'yenu', 'yaava', 'ivattu', 'eega', 'raatri', 'ratri', 'beligge', 'oota', 'tagobahuda', 'tegedukolli', 'alla', 'alva', 'tablet-u']),
+  'ta-IN': new Set(['idhu', 'ithu', 'enna', 'ennoda', 'maathirai', 'mathirai', 'iravu', 'kaalai', 'madhiyam', 'saapidalaama', 'sapidalama', 'illai', 'aama', 'naan', 'unga', 'romba', 'podhum', 'en']),
+};
+
+/**
+ * The language the user actually spoke, so DrishtiVani can answer in it. Sarvam's auto-detect can
+ * label romanised Hindi/Kannada as English, so: native script first, then romanised word evidence,
+ * then Sarvam's label (English only when it is confident). Returns null when unsure (keep the
+ * user's chosen language rather than guess).
+ */
+export function detectSpokenLanguage(
+  transcript: string,
+  sarvamLanguage?: string,
+  sarvamConfidence?: number,
+): SupportedLanguage | null {
+  const text = transcript.trim();
+  if (!text) return null;
+
+  for (const [script, lang] of NATIVE_SCRIPT) {
+    if (script.test(text)) return lang;
+  }
+
+  const words = text.toLowerCase().match(/[a-z]+(?:-[a-z]+)?/g) ?? [];
+  const scores = (Object.keys(ROMANISED_WORDS) as Array<'hi-IN' | 'kn-IN' | 'ta-IN'>)
+    .map((lang) => ({ lang, hits: words.filter((w) => ROMANISED_WORDS[lang].has(w)).length }))
+    .sort((a, b) => b.hits - a.hits);
+  const [best, second] = scores;
+  if (best.hits >= 2 && best.hits > second.hits) return best.lang;
+
+  if (sarvamLanguage === 'kn-IN' || sarvamLanguage === 'ta-IN' || sarvamLanguage === 'hi-IN') {
+    return sarvamLanguage;
+  }
+  if (sarvamLanguage === 'en-IN' && (sarvamConfidence ?? 0) >= 0.9 && best.hits === 0) {
+    return 'en-IN';
+  }
+  return null;
 }

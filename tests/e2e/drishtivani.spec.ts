@@ -879,4 +879,73 @@ test.describe('DrishtiVani Real-Time Voice & Camera E2E Flows', () => {
 
     await context.close();
   });
+
+  test('answers in the language the user spoke, even when Sarvam labels romanised Hindi as English', async ({ browser }) => {
+    const context = await browser.newContext({ permissions: ['camera', 'microphone'] });
+    const page = await context.newPage();
+    let analyzeLanguage = '';
+    const ttsLanguages: string[] = [];
+
+    await page.route('**/api/health', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true, mode: 'live', hasGemini: true, hasSarvam: true }),
+      });
+    });
+    await page.routeWebSocket('**/api/sarvam/stt*', (ws) => {
+      ws.send(JSON.stringify({ event: 'session.begin', request_id: 'req-lang' }));
+      let chunks = 0;
+      ws.onMessage((message) => {
+        const msg = JSON.parse(String(message)) as { event?: string };
+        if (msg.event === 'audio_input' && ++chunks === 4) {
+          // Exact live Sarvam output for a Hindi question in auto mode
+          ws.send(JSON.stringify({ event: 'transcript.final', utterance_idx: 0, text: 'Kya yeh meri raat ki dawa hai?', language: 'en-IN' }));
+        }
+      });
+    });
+    await page.route('**/api/analyze', async (route) => {
+      analyzeLanguage = (route.request().postDataJSON() as { language: string }).language;
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          document_type: 'medicine_strip',
+          medicine_name: 'Metformin Hydrochloride 500 mg',
+          brand_name: 'Glycomet-SR 500',
+          active_ingredients: ['Metformin Hydrochloride'],
+          strength_value: '500',
+          strength_unit: 'mg',
+          dosage_form: 'Tablet',
+          formulation: 'Sustained Release',
+          expiry_month_year: '08/2027',
+          prescription_instructions: null,
+          written_timing: null,
+          lab_values: [],
+          field_readability: { brand_name: 'clear', medicine_name: 'clear', active_ingredients: 'clear', strength_value: 'clear', strength_unit: 'clear', expiry_month_year: 'clear' },
+          missing_fields: [],
+          plain_explanation_native_script: 'यह ग्लाइकोमेट-एसआर 500 है।',
+        }),
+      });
+    });
+    await page.route('**/api/tts', async (route) => {
+      ttsLanguages.push((route.request().postDataJSON() as { language_code: string }).language_code);
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ audioBase64: TINY_MP3_BASE64, mimeType: 'audio/mpeg', speaker: 'ritu_hi_medical', pace: 0.85 }),
+      });
+    });
+
+    await page.goto('/');
+    await page.getByTestId('tap-and-speak-btn').click();
+
+    await expect(page.getByTestId('verdict-card')).toBeVisible();
+    expect(analyzeLanguage).toBe('hi-IN');
+    await expect.poll(() => ttsLanguages[0]).toBe('hi-IN');
+    // The app itself switches to Hindi
+    await expect(page.getByTestId('asked-question')).toContainText('आपने पूछा');
+
+    await context.close();
+  });
 });

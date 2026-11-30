@@ -59,6 +59,7 @@ import {
   buildTonightsScheduleSpeech,
   buildWrongSlotSpeech,
   classifyVoiceIntent,
+  detectSpokenLanguage,
   extractRequestedSlot,
 } from './utils/intentGuard.ts';
 import { scheduleConfirmedReminder } from './utils/notifications.ts';
@@ -400,7 +401,11 @@ export function App() {
   );
 
   const handleFinalUtterance = useCallback(
-    async (transcript: string, explicitFrames?: string[]) => {
+    async (
+      transcript: string,
+      explicitFrames?: string[],
+      spoken?: { language?: string; confidence?: number },
+    ) => {
       if (processingLockRef.current) return;
       processingLockRef.current = true;
 
@@ -413,11 +418,21 @@ export function App() {
           return;
         }
 
+        // Answer in the language the user just spoke (or typed); switch the app to it as well
+        const detectedLanguage = autoDetectLanguage
+          ? detectSpokenLanguage(cleaned, spoken?.language, spoken?.confidence)
+          : null;
+        const lang: SupportedLanguage = detectedLanguage ?? language;
+        const tt = TRANSLATIONS[lang];
+        if (detectedLanguage && detectedLanguage !== language) {
+          void setLanguagePreference(detectedLanguage);
+        }
+
         setFinalTranscript(cleaned);
         setPartialTranscript('');
         updateTurnState('PROCESSING');
 
-        const intent = classifyVoiceIntent(cleaned, language, Boolean(pendingReminder));
+        const intent = classifyVoiceIntent(cleaned, lang, Boolean(pendingReminder));
 
         if (intent.type === 'confirm_yes' && pendingReminder) {
           await handleConfirmReminder(pendingReminder, 'voice');
@@ -433,14 +448,14 @@ export function App() {
 
         if (intent.type === 'unsafe_request') {
           setStatusBanner({ kind: 'error', message: intent.refusalMessage });
-          void speakText(intent.refusalMessage, 0.85);
+          void speakText(intent.refusalMessage, 0.85, { langOverride: lang });
           return;
         }
 
         if (intent.type === 'tonights_schedule') {
-          const { summaryText } = buildTonightsScheduleSpeech(prescriptions, language);
+          const { summaryText } = buildTonightsScheduleSpeech(prescriptions, lang);
           setScheduleModalOpen(true);
-          void speakText(summaryText, 0.85);
+          void speakText(summaryText, 0.85, { langOverride: lang });
           return;
         }
 
@@ -455,7 +470,7 @@ export function App() {
             kind: 'warning',
             message:
               cameraState === 'denied'
-                ? t.cameraDenied
+                ? tt.cameraDenied
                 : 'No camera frames captured. Try Demo Mode below.',
           });
           return;
@@ -468,7 +483,7 @@ export function App() {
           // Ensure OCR runs on the sharpest frame if live rolling OCR hasn't populated yet
           let ocrResults = [...rollingOcrRef.current];
           if (ocrResults.length === 0 && frames[0]) {
-            const singleOcr = await runOcrOnFrame({ frameDataUrl: frames[0], language });
+            const singleOcr = await runOcrOnFrame({ frameDataUrl: frames[0], language: lang });
             if (singleOcr) {
               ocrResults = [singleOcr];
               setLatestOcrResult(singleOcr);
@@ -478,7 +493,7 @@ export function App() {
           const extracted = await analyzeDocument({
             frames,
             question: cleaned,
-            language,
+            language: lang,
             ...(ocrResults.length > 0 ? { ocr_results: ocrResults } : {}),
           });
 
@@ -498,7 +513,7 @@ export function App() {
             anyCriticalUnclear || verification.reasonCode === 'CRITICAL_FIELDS_UNREADABLE';
           setNeedsCloserRetry(illegibleText);
           if (illegibleText) {
-            setCoachingMessage(t.moveCloserCoach);
+            setCoachingMessage(tt.moveCloserCoach);
           }
 
           setActiveResult({
@@ -511,27 +526,27 @@ export function App() {
           setReminderFeedback(null);
           updateTurnState('GENERATING_RESPONSE');
 
-          const wrongSlotSpeech = buildWrongSlotSpeech(verification, language);
+          const wrongSlotSpeech = buildWrongSlotSpeech(verification, lang);
           if (wrongSlotSpeech) {
             setPendingReminder(null);
-            void speakText(wrongSlotSpeech, 0.85);
+            void speakText(wrongSlotSpeech, 0.85, { langOverride: lang });
           } else if (verification.suggestedReminder && extracted.document_type === 'prescription') {
             setPendingReminder(verification.suggestedReminder);
-            const askText = `${extracted.plain_explanation_native_script} ${t.reminderAskTemplate
+            const askText = `${extracted.plain_explanation_native_script} ${tt.reminderAskTemplate
               .replace('{timing}', verification.suggestedReminder.writtenTiming)
               .replace('{time}', verification.suggestedReminder.humanTimeLabel)}`;
-            void speakText(askText, 0.85);
+            void speakText(askText, 0.85, { langOverride: lang });
           } else {
             setPendingReminder(null);
             const verdictPrefix =
               verification.verdict === 'green'
-                ? t.verdictGreen
+                ? tt.verdictGreen
                 : verification.verdict === 'amber'
-                  ? t.verdictAmber
+                  ? tt.verdictAmber
                   : verification.verdict === 'red'
-                    ? t.verdictRed
-                    : t.verdictLab;
-            void speakText(`${verdictPrefix}. ${extracted.plain_explanation_native_script}`, 0.85);
+                    ? tt.verdictRed
+                    : tt.verdictLab;
+            void speakText(`${verdictPrefix}. ${extracted.plain_explanation_native_script}`, 0.85, { langOverride: lang });
           }
         } catch (err) {
           // NEVER silently replace failed live AI responses with synthetic demo results.
@@ -539,20 +554,20 @@ export function App() {
           if (isQuotaOrUnavailableError(err)) {
             setQuotaExhaustedMode(true);
             setDrawerOpen(true);
-            setStatusBanner({ kind: 'warning', message: t.quotaFallbackBanner });
-            void speakText(t.quotaFallbackBanner, 0.85);
+            setStatusBanner({ kind: 'warning', message: tt.quotaFallbackBanner });
+            void speakText(tt.quotaFallbackBanner, 0.85, { langOverride: lang });
           } else if (err instanceof ApiError && err.code === 'SCHEMA_VALIDATION_FAILED') {
             const safeFailMsg =
               'Unable to verify safely because the label structure could not be confirmed. Please check with a registered pharmacist.';
             setStatusBanner({ kind: 'error', message: safeFailMsg });
-            void speakText(safeFailMsg, 0.85);
+            void speakText(safeFailMsg, 0.85, { langOverride: lang });
           } else {
             const msg =
               err instanceof Error
                 ? err.message
                 : 'Unable to verify right now. Please check with a registered pharmacist.';
             setStatusBanner({ kind: 'error', message: msg });
-            void speakText(msg, 0.85);
+            void speakText(msg, 0.85, { langOverride: lang });
           }
         }
       } finally {
@@ -560,6 +575,7 @@ export function App() {
       }
     },
     [
+      autoDetectLanguage,
       cameraState,
       handleConfirmReminder,
       language,
@@ -632,10 +648,13 @@ export function App() {
         }
         setPartialTranscript(text);
       },
-      onFinalTranscript: (text) => {
+      onFinalTranscript: (text, detectedLanguage, languageConfidence) => {
         setVadActive(false);
         if (text.trim()) {
-          void handleFinalUtterance(text);
+          void handleFinalUtterance(text, undefined, {
+            language: detectedLanguage,
+            confidence: languageConfidence,
+          });
         }
       },
       onError: (err) => {
