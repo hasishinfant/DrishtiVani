@@ -1,0 +1,114 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import App from '../../src/App.tsx';
+import { db, deleteAllLocalData, initializeAppStorage } from '../../src/db/database.ts';
+
+describe('DrishtiVani Low-Vision UI, Verdicts, Reminders & Data Deletion', () => {
+  beforeEach(async () => {
+    cleanup();
+    await deleteAllLocalData();
+    await initializeAppStorage();
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(
+        JSON.stringify({ ok: true, mode: 'demo_only', hasGemini: false, hasSarvam: false }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    );
+  });
+
+  it('keeps Elder Home Screen clean and switches languages inside Caregiver modal', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const micBtn = screen.getByTestId('tap-and-speak-btn');
+    expect(micBtn).toBeInTheDocument();
+    expect(micBtn.className).toContain('min-h-[112px]');
+    expect(screen.getByTestId('tonights-schedule-btn')).toBeInTheDocument();
+
+    // Debug badges and external-AI clutter are hidden from the Elder Home Screen by default
+    expect(screen.queryByTestId('turn-state-badge')).not.toBeInTheDocument();
+
+    // Open top-right Caregiver & Demo modal to switch language and verify external-AI disclosure
+    await user.click(screen.getByTestId('caregiver-drawer-toggle'));
+    expect(screen.getByTestId('external-ai-banner')).toBeInTheDocument();
+
+    await user.click(screen.getByTestId('lang-btn-kn-IN'));
+    await waitFor(() => {
+      expect(screen.getByText('ದೃಷ್ಟಿವಾಣಿ')).toBeInTheDocument();
+      expect(screen.getByTestId('tap-and-speak-btn')).toHaveTextContent('ಒತ್ತಿ ಮಾತನಾಡಿ');
+    });
+  });
+
+  it('displays Green, Amber, and Red verdicts from Synthetic Demo Mode scenarios', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // Scenario 1: Verified Match -> Green
+    await user.click(screen.getByTestId('caregiver-drawer-toggle'));
+    await user.click(screen.getByTestId('demo-scenario-verified-match'));
+    await waitFor(() => {
+      expect(screen.getByTestId('verdict-card')).toHaveAttribute('data-verdict', 'green');
+      expect(screen.getByTestId('demo-mode-badge')).toBeInTheDocument();
+    });
+
+    // Scenario 2: Brand Swap -> Amber
+    await user.click(screen.getByTestId('caregiver-drawer-toggle'));
+    await user.click(screen.getByTestId('demo-scenario-brand-swap-amber'));
+    await waitFor(() => {
+      expect(screen.getByTestId('verdict-card')).toHaveAttribute('data-verdict', 'amber');
+      expect(screen.getAllByText(/registered pharmacist/i).length).toBeGreaterThan(0);
+    });
+
+    // Scenario 3: Cut Strip Missing Expiry -> Red
+    await user.click(screen.getByTestId('caregiver-drawer-toggle'));
+    await user.click(screen.getByTestId('demo-scenario-cut-strip-red'));
+    await waitFor(() => {
+      expect(screen.getByTestId('verdict-card')).toHaveAttribute('data-verdict', 'red');
+      expect(screen.getByTestId('verdict-card')).toHaveTextContent(/Unable to Verify/i);
+    });
+  });
+
+  it('requires explicit confirmation before saving a prescription reminder to Dexie', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByTestId('caregiver-drawer-toggle'));
+    await user.click(screen.getByTestId('demo-scenario-prescription-reminder'));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('reminder-confirmation-box')).toBeInTheDocument();
+    });
+
+    // Not saved before explicit confirmation
+    expect(await db.reminders.count()).toBe(0);
+
+    await user.click(screen.getByTestId('confirm-reminder-btn'));
+
+    await waitFor(async () => {
+      expect(screen.getByTestId('reminder-saved-feedback')).toBeInTheDocument();
+      expect(await db.reminders.count()).toBe(1);
+    });
+  });
+
+  it('deletes all local Dexie prescriptions, reminders, and preferences on one-tap erase', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await waitFor(async () => {
+      expect(await db.prescriptions.count()).toBeGreaterThan(0);
+    });
+
+    await user.click(screen.getByTestId('caregiver-drawer-toggle'));
+    await user.click(screen.getByTestId('delete-all-data-btn'));
+    await user.click(screen.getByTestId('confirm-delete-all-data-btn'));
+
+    await waitFor(async () => {
+      expect(screen.getByTestId('data-deleted-banner')).toBeInTheDocument();
+      expect(await db.prescriptions.count()).toBe(0);
+      expect(await db.reminders.count()).toBe(0);
+      expect(await db.preferences.count()).toBe(0);
+    });
+  });
+});

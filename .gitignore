@@ -1,0 +1,16 @@
+node_modules
+dist
+worker/.dev.vars
+.dev.vars
+.env
+.env.local
+!.env.example
+.wrangler
+playwright-report
+test-results
+ocr-service/.venv
+ocr-service/models
+**/__pycache__
+.pytest_cache
+.DS_Store
+*.tsbuildinfo
