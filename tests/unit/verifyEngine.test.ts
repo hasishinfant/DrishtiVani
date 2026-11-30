@@ -277,6 +277,45 @@ describe('verifyEngine deterministic rules', () => {
     expect(ocrExpiryMismatch.reasonCode).toBe('OCR_GEMINI_DISAGREEMENT');
   });
 
+  it('uses the EXP date, not the MFG date, when both are printed on the same OCR line', () => {
+    const ocrWithLines = (lineTexts: string[]) => [
+      {
+        text: lineTexts.join('\n'),
+        lines: lineTexts.map((text, i) => ({
+          text,
+          confidence: 0.99,
+          bbox: [[0, i * 30], [100, i * 30], [100, i * 30 + 20], [0, i * 30 + 20]],
+          readable: true,
+        })),
+        bounding_boxes: [],
+        recognition_confidence: 0.99,
+        selected_language: 'en-IN' as const,
+        detection_model: 'PP-OCRv5_mobile_det',
+        recognition_model: 'en_PP-OCRv5_mobile_rec',
+        unreadable_regions: [],
+        image_width: 900,
+        image_height: 420,
+        latency_ms: 120,
+      },
+    ];
+    const verifyWith = (lineTexts: string[]) =>
+      verifyDocument(makeBaseExtraction(), SAVED_RECORDS, {
+        referenceDate: REF_DATE,
+        ocrResults: ocrWithLines(['Glycomet-SR 500', 'Metformin Hydrochloride IP 500 mg', ...lineTexts]),
+      });
+
+    // Exact line observed from live PaddleOCR on a strip: MFG before EXP
+    expect(verifyWith(['B.No. GSR2417 MFG 09/2025 EXP 08/2027']).reasonCode).toBe('VERIFIED_MATCH');
+    // EXP before MFG
+    expect(verifyWith(['EXP 08/2027 MFG 09/2025']).reasonCode).toBe('VERIFIED_MATCH');
+    // A manufacturing date on its own line is never treated as an expiry date
+    expect(verifyWith(['MFG 09/2025', 'EXP 08/2027']).reasonCode).toBe('VERIFIED_MATCH');
+    // A genuine expiry disagreement on a combined line is still caught
+    const mismatch = verifyWith(['MFG 09/2023 EXP 02/2025']);
+    expect(mismatch.verdict).toBe('red');
+    expect(mismatch.reasonCode).toBe('OCR_GEMINI_DISAGREEMENT');
+  });
+
   it('requires separate human verification for handwritten prescription instructions', () => {
     const handwrittenRx = verifyDocument(
       makeBaseExtraction({

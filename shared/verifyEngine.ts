@@ -382,6 +382,25 @@ const IGNORE_HEADER_WORDS = new Set([
   'rx',
 ]);
 
+const EXPIRY_KEYWORD = /\b(?:exp(?:iry)?(?:\s*date)?|use\s+before|best\s+before)\b\.?/i;
+const MANUFACTURE_KEYWORD = /\b(?:mfg|mfd|mfg\s*date|manufactured|manufacturing\s*date|dom)\b/i;
+const DATE_LIKE =
+  /\b(0?[1-9]|1[0-2])\s*[-/.]\s*(20\d{2}|\d{2})\b|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\s*[-/. ]?\s*(20\d{2}|\d{2})\b/i;
+
+/**
+ * Reads the expiry date from one OCR line. Indian strips often print "MFG 09/2025 EXP 08/2027"
+ * on a single line, so when an expiry keyword is present only the text after it is parsed.
+ * A line that only carries a manufacturing date is never treated as an expiry date.
+ */
+function parseOcrLineExpiry(text: string): { month: number; year: number; formatted: string } | null {
+  const expKeyword = EXPIRY_KEYWORD.exec(text);
+  if (expKeyword) {
+    return parseExpiryMonthYear(text.slice(expKeyword.index + expKeyword[0].length));
+  }
+  if (MANUFACTURE_KEYWORD.test(text)) return null;
+  return DATE_LIKE.test(text) ? parseExpiryMonthYear(text) : null;
+}
+
 /**
  * Deterministically cross-checks PaddleOCR printed lines against Gemini's structured extraction.
  * Never treats OCR confidence as proof of correctness; flags any disagreement as Unable to Verify.
@@ -427,11 +446,8 @@ export function crossCheckOcrVsGemini(
   // 2. Expiry cross-check (e.g., OCR sees "02/2025" while Gemini says "08/2027")
   const ocrExpiries: Array<{ month: number; year: number; formatted: string }> = [];
   for (const line of readableLines) {
-    // Only consider lines that look like an expiry/date line
-    if (/\b(exp|expiry|use before|best before)\b/i.test(line.text) || /\b(0?[1-9]|1[0-2])\s*[-/.]\s*(20\d{2}|\d{2})\b/.test(line.text) || /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\s*[-/. ]?\s*(20\d{2}|\d{2})\b/i.test(line.text)) {
-      const parsed = parseExpiryMonthYear(line.text);
-      if (parsed) ocrExpiries.push(parsed);
-    }
+    const parsed = parseOcrLineExpiry(line.text);
+    if (parsed) ocrExpiries.push(parsed);
   }
   const gemExpiry = parseExpiryMonthYear(extracted.expiry_month_year);
   if (ocrExpiries.length > 0 && gemExpiry) {

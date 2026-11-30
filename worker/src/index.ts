@@ -14,7 +14,18 @@ import { verifyDocument } from '../../shared/verifyEngine.ts';
 export interface WorkerEnv {
   GEMINI_API_KEY?: string;
   SARVAM_API_KEY?: string;
+  /** Optional override, e.g. a Flash-Lite model when the free-tier daily quota for Flash runs out. */
+  GEMINI_MODEL?: string;
   ALLOWED_ORIGIN?: string;
+}
+
+const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
+const GEMINI_TIMEOUT_MS = 25_000;
+
+export function resolveGeminiModel(raw: string | undefined): string {
+  const trimmed = raw?.trim() ?? '';
+  // Only allow plain model IDs so the value can't alter the request URL path
+  return /^[a-z0-9.-]+$/i.test(trimmed) ? trimmed : DEFAULT_GEMINI_MODEL;
 }
 
 interface CfWebSocket {
@@ -218,8 +229,9 @@ async function handleGeminiAnalyze(c: Context<{ Bindings: WorkerEnv }>) {
   ];
 
   try {
+    const model = resolveGeminiModel(c.env?.GEMINI_MODEL);
     const upstream = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       {
         method: 'POST',
         headers: {
@@ -234,6 +246,8 @@ async function handleGeminiAnalyze(c: Context<{ Bindings: WorkerEnv }>) {
             responseJsonSchema: EXTRACTION_RESPONSE_JSON_SCHEMA,
           },
         }),
+        // Free-tier models can hang under load; never leave the elder waiting indefinitely
+        signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
       },
     );
 
@@ -255,9 +269,12 @@ async function handleGeminiAnalyze(c: Context<{ Bindings: WorkerEnv }>) {
     }
 
     const geminiJson = (await upstream.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
     };
-    const rawText = geminiJson.candidates?.[0]?.content?.parts?.[0]?.text;
+    // Skip any thought-summary parts; the JSON answer is the first non-thought text part
+    const rawText = geminiJson.candidates?.[0]?.content?.parts?.find(
+      (part) => !part.thought && typeof part.text === 'string' && part.text.trim() !== '',
+    )?.text;
     if (!rawText) {
       return c.json(
         { error: 'Empty response from Gemini model', code: 'EMPTY_MODEL_RESPONSE' },
@@ -285,7 +302,16 @@ async function handleGeminiAnalyze(c: Context<{ Bindings: WorkerEnv }>) {
     }
 
     return c.json(validated.data);
-  } catch {
+  } catch (err) {
+    if (err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
+      return c.json(
+        {
+          error: 'The label reader took too long to respond. Please try again in a moment.',
+          code: 'UPSTREAM_TIMEOUT',
+        },
+        504,
+      );
+    }
     return c.json({ error: 'Network error reaching Gemini API', code: 'UPSTREAM_UNREACHABLE' }, 502);
   }
 }
