@@ -2,6 +2,8 @@
 
 India Runs on Voice · Healthcare access track.
 
+📄 **PDF:** [DrishtiVani-Round2-Deck.pdf](./DrishtiVani-Round2-Deck.pdf)
+
 | # | Slide | What it covers |
 |---|---|---|
 | 1 | Cover | DrishtiVani in one line, live demo and code links |
