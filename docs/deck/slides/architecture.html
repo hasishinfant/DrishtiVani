@@ -1,0 +1,57 @@
+<section id="architecture" data-transition="fade">
+<div class="head">
+<p class="kicker">ARCHITECTURE AND WHAT IT DEPENDS ON</p>
+<h2 class="h">AI reads and speaks. <span class="h-accent">Tested rules decide.</span></h2>
+</div>
+<div class="arch">
+<div class="lane" style="width:272px">
+<p class="lane-t">ON THE PHONE</p>
+<div class="node">
+<p class="node-t">DrishtiVani app</p>
+<p class="node-b">Camera, mic and large-print UI. Prescriptions saved only on the phone.</p>
+</div>
+</div>
+<div class="a-wrap"><x-shape class="a" kind="arrow-right"></x-shape></div>
+<div class="lane" style="width:272px">
+<p class="lane-t">GATEWAY</p>
+<div class="node">
+<div class="badge b-cf"><p class="badge-l">CF</p></div>
+<p class="node-t">Cloudflare Worker</p>
+<p class="node-b">Keeps API keys off the phone; streams live voice.</p>
+</div>
+</div>
+<div class="a-wrap"><x-shape class="a" kind="arrow-right"></x-shape></div>
+<div class="lane" style="width:572px">
+<p class="lane-t">HEAR · READ · SPEAK</p>
+<div class="svc-group">
+<div class="svc"><div class="badge b-sarvam"><p class="badge-l">S</p></div><div class="svc-t"><p class="svc-n">Sarvam Saaras v4</p><p class="svc-d">Live speech-to-text, 4 languages</p></div></div>
+<div class="svc"><div class="badge b-hf"><p class="badge-e">🤗</p></div><div class="svc-t"><p class="svc-n">PaddleOCR PP-OCRv5</p><p class="svc-d">Hugging Face models, live text boxes</p></div></div>
+<div class="svc"><div class="badge b-gemini"><p class="badge-l">G</p></div><div class="svc-t"><p class="svc-n">Gemini 3.5 Flash-Lite</p><p class="svc-d">Reads frames into strict JSON</p></div></div>
+<div class="svc"><div class="badge b-sarvam"><p class="badge-l">S</p></div><div class="svc-t"><p class="svc-n">Sarvam Bulbul v4</p><p class="svc-d">Natural reply voice</p></div></div>
+</div>
+</div>
+<div class="a-wrap"><x-shape class="a" kind="arrow-right"></x-shape></div>
+<div class="lane" style="width:370px">
+<p class="lane-t">DECIDE · TELL</p>
+<div class="node node-teal">
+<p class="node-t-l">Rules engine</p>
+<p class="node-b-l">Ingredient, strength, SR/IR, expiry, time slot. Both readers must agree.</p>
+</div>
+<div class="node">
+<div class="badge b-wa"><x-icon name="Chat" style="width:30px;height:30px;color:#1e5631"></x-icon></div>
+<p class="node-t">Family Alert</p>
+<p class="node-b">WhatsApp, in the family’s own language.</p>
+</div>
+</div>
+</div>
+<div class="head">
+<p class="deps-t">What it depends on, and the plan B</p>
+</div>
+<div class="deps">
+<div class="dep"><p class="dep-n">Sarvam voice</p><p class="dep-b">Plan B: the phone’s own voice, already built in</p></div>
+<div class="dep"><p class="dep-n">Gemini reading</p><p class="dep-b">Plan B: OCR only, family confirms</p></div>
+<div class="dep"><p class="dep-n">OCR server</p><p class="dep-b">Plan B: OCR running on the phone</p></div>
+<div class="dep"><p class="dep-n">WhatsApp</p><p class="dep-b">Plan B: SMS alert</p></div>
+</div>
+<aside>Left to right: the phone captures voice and camera and keeps prescriptions locally. A Cloudflare Worker is the only thing that talks to providers, so keys never reach the phone. Sarvam Saaras v4 hears the question live; PaddleOCR PP-OCRv5, open models from Hugging Face, reads the strip and draws live boxes; Gemini reads the same frames into strict JSON; Sarvam Bulbul v4 speaks the answer. Neither AI decides: the unit-tested rules engine compares the reading with the confirmed prescription and refuses if the two readers disagree. Below: each external dependency and its plan B. The one thing with no plan B, by design, is the family-confirmed prescription.</aside>
+</section>
